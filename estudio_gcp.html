@@ -1,0 +1,4067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preparacion GCP Associate Cloud Engineer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+
+        nav ul li a {
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            color: white;
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 30px 0;
+            color: #4fc3f7;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin: 25px 0 15px;
+            color: #81d4fa;
+            border-bottom: 2px solid #4fc3f7;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin: 20px 0 10px;
+            color: #b3e5fc;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #0288d1, #4fc3f7);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(79, 195, 247, 0.1);
+        }
+
+        /* Key Points */
+        .key-point {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(76, 175, 80, 0.1));
+            border-left: 4px solid #4caf50;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .key-point strong {
+            color: #81c784;
+        }
+
+        /* Warning */
+        .warning {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.2), rgba(255, 152, 0, 0.1));
+            border-left: 4px solid #ff9800;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Code blocks */
+        pre {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid #30363d;
+        }
+
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #79c0ff;
+        }
+
+        /* Progress indicator */
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .progress-item {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-item.completed {
+            background: #4caf50;
+            color: white;
+        }
+
+        .progress-item.current {
+            background: #4fc3f7;
+            color: #1a1a2e;
+        }
+
+        .progress-item.pending {
+            background: rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+
+        /* Diagram boxes */
+        .diagram {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.5;
+            color: #8b949e;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        /* Comparison badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin: 2px;
+        }
+
+        .badge-green { background: #4caf50; color: white; }
+        .badge-blue { background: #2196f3; color: white; }
+        .badge-orange { background: #ff9800; color: white; }
+        .badge-red { background: #f44336; color: white; }
+        .badge-purple { background: #9c27b0; color: white; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4fc3f7;
+            border-radius: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav ul li a {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+
+            main {
+                padding-top: 140px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+
+        /* Exam tips section */
+        .exam-tip {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.2), rgba(156, 39, 176, 0.1));
+            border-left: 4px solid #9c27b0;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .exam-tip::before {
+            content: "EXAMEN: ";
+            color: #ce93d8;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">GCP ACE Prep</div>
+        <ul>
+            <li><a href="#" onclick="showSection('inicio')" class="active">Inicio</a></li>
+            <li><a href="#" onclick="showSection('dia1')">Dia 1</a></li>
+            <li><a href="#" onclick="showSection('dia2')">Dia 2</a></li>
+            <li><a href="#" onclick="showSection('dia3')">Dia 3</a></li>
+            <li><a href="#" onclick="showSection('dia4')">Dia 4</a></li>
+            <li><a href="#" onclick="showSection('dia5')">Dia 5</a></li>
+            <li><a href="#" onclick="showSection('trampas')" style="background: linear-gradient(135deg, #ff9800, #f44336); color: white;">Trampas</a></li>
+            <li><a href="#" onclick="showSection('simulacros')" style="background: linear-gradient(135deg, #9c27b0, #673ab7); color: white;">Simulacros</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- INICIO -->
+        <section id="inicio" class="active">
+            <h1>Preparacion GCP Associate Cloud Engineer</h1>
+
+            <div class="card">
+                <h2>Plan de Estudio Intensivo</h2>
+                <div class="progress-bar">
+                    <span class="progress-item pending" onclick="showSection('dia1')">Dia 1 - Entorno (23%)</span>
+                    <span class="progress-item pending" onclick="showSection('dia2')">Dia 2 - Compute (30%)</span>
+                    <span class="progress-item pending" onclick="showSection('dia3')">Dia 3 - Storage/Network</span>
+                    <span class="progress-item pending" onclick="showSection('dia4')">Dia 4 - Monitoring (27%)</span>
+                    <span class="progress-item pending" onclick="showSection('dia5')">Dia 5 - IAM (20%)</span>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card" onclick="showSection('dia1')" style="cursor:pointer">
+                    <h3>Dia 1: Configurar el Entorno Cloud</h3>
+                    <p>~23% del examen</p>
+                    <ul>
+                        <li>Jerarquia de recursos</li>
+                        <li>Proyectos y facturacion</li>
+                        <li>gcloud CLI</li>
+                        <li>APIs y Quotas</li>
+                    </ul>
+                </div>
+
+                <div class="card" onclick="showSection('dia2')" style="cursor:pointer">
+                    <h3>Dia 2: Compute y Contenedores</h3>
+                    <p>~30% del examen</p>
+                    <ul>
+                        <li>Compute Engine</li>
+                        <li>Instance Groups (MIGs)</li>
+                        <li>GKE y Kubernetes</li>
+                        <li>Cloud Run</li>
+                    </ul>
+                </div>
+
+                <div class="card" onclick="showSection('dia3')" style="cursor:pointer">
+                    <h3>Dia 3: Storage, DB y Networking</h3>
+                    <ul>
+                        <li>Cloud Storage</li>
+                        <li>Bases de datos</li>
+                        <li>VPC y Subnets</li>
+                        <li>Load Balancers</li>
+                    </ul>
+                </div>
+
+                <div class="card" onclick="showSection('dia4')" style="cursor:pointer">
+                    <h3>Dia 4: Monitoring y Operations</h3>
+                    <p>~27% del examen</p>
+                    <ul>
+                        <li>Cloud Monitoring</li>
+                        <li>Ops Agent</li>
+                        <li>Cloud Logging</li>
+                        <li>Trace, Profiler, Error Reporting</li>
+                    </ul>
+                </div>
+
+                <div class="card" onclick="showSection('dia5')" style="cursor:pointer">
+                    <h3>Dia 5: IAM y Security</h3>
+                    <p>~20% del examen</p>
+                    <ul>
+                        <li>Roles (Basic, Predefined, Custom)</li>
+                        <li>Service Accounts</li>
+                        <li>Credenciales</li>
+                        <li>Best Practices</li>
+                    </ul>
+                </div>
+
+                <div class="card" onclick="showSection('trampas')" style="cursor:pointer; border: 2px solid #ff9800;">
+                    <h3 style="color: #ff9800;">Errores Comunes y Trampas</h3>
+                    <ul>
+                        <li>Errores de tu simulacro</li>
+                        <li>Conceptos que se confunden</li>
+                        <li>Networking, IAM, Logs</li>
+                        <li>Cheat Sheet final</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIA 1 -->
+        <section id="dia1">
+            <h1>Dia 1: Configurar el Entorno Cloud (~23%)</h1>
+
+            <div class="card">
+                <h2>1. Jerarquia de Recursos</h2>
+                <div class="diagram">
+Organizacion (empresa)
+    +-- Carpetas (departamentos/equipos)
+        +-- Proyectos (aplicaciones/entornos)
+            +-- Recursos (VMs, buckets, etc.)
+                </div>
+
+                <div class="key-point">
+                    <strong>Claves para el examen:</strong>
+                    <ul>
+                        <li>Organizacion = raiz, representa tu empresa (requiere Google Workspace o Cloud Identity)</li>
+                        <li>Carpetas = agrupan proyectos (ej: "Produccion", "Desarrollo")</li>
+                        <li>Proyecto = contenedor de recursos, tiene un ID unico global</li>
+                        <li>Las politicas se heredan hacia abajo</li>
+                    </ul>
+                </div>
+
+                <div class="exam-tip">
+                    Un proyecto SOLO puede pertenecer a UNA organizacion.
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. Proyectos</h2>
+                <table>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Caracteristica</th>
+                    </tr>
+                    <tr>
+                        <td>Project Name</td>
+                        <td>Puedes cambiarlo</td>
+                    </tr>
+                    <tr>
+                        <td>Project ID</td>
+                        <td>Unico global, <strong>inmutable</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Project Number</td>
+                        <td>Asignado por Google, inmutable</td>
+                    </tr>
+                </table>
+
+                <h3>Comandos esenciales</h3>
+                <pre><code># Crear proyecto
+gcloud projects create mi-proyecto-id
+
+# Ver proyecto actual
+gcloud config get-value project
+
+# Cambiar de proyecto
+gcloud config set project PROYECTO_ID
+
+# Listar proyectos
+gcloud projects list</code></pre>
+            </div>
+
+            <div class="card">
+                <h2>3. Facturacion (Billing)</h2>
+                <div class="key-point">
+                    <strong>Reglas clave (pregunta frecuente):</strong>
+                    <ul>
+                        <li>Una cuenta de facturacion puede vincularse a MUCHOS proyectos</li>
+                        <li>Un proyecto solo puede vincularse a UNA cuenta de facturacion</li>
+                        <li>Si solo usas recursos gratuitos, NO necesitas vincular billing</li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <strong>Presupuestos y alertas:</strong>
+                    <ul>
+                        <li>Puedes crear alertas al 50%, 90%, 100% del presupuesto</li>
+                        <li>Las alertas NO detienen el gasto automaticamente (solo notifican)</li>
+                        <li>Para detener el gasto, debes configurar Cloud Functions</li>
+                    </ul>
+                </div>
+
+                <pre><code># Listar cuentas de billing
+gcloud billing accounts list
+
+# Vincular proyecto a billing
+gcloud billing projects link PROYECTO_ID --billing-account=BILLING_ID</code></pre>
+            </div>
+
+            <div class="card">
+                <h2>4. IAM Basico</h2>
+                <p><strong>Formula:</strong> Miembro + Rol = Acceso al recurso</p>
+
+                <h3>Tipos de miembros</h3>
+                <ul>
+                    <li><code>user:email@gmail.com</code> (persona)</li>
+                    <li><code>serviceAccount:sa@proyecto.iam.gserviceaccount.com</code> (aplicacion)</li>
+                    <li><code>group:grupo@empresa.com</code> (grupo de personas)</li>
+                </ul>
+
+                <h3>Tipos de roles</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Descripcion</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>Basico</td>
+                        <td>Muy amplios, evitar en produccion</td>
+                        <td>Owner, Editor, Viewer</td>
+                    </tr>
+                    <tr>
+                        <td>Predefinidos</td>
+                        <td>Especificos por servicio</td>
+                        <td>roles/compute.admin</td>
+                    </tr>
+                    <tr>
+                        <td>Personalizados</td>
+                        <td>Tu defines los permisos</td>
+                        <td>roles/mi-rol-custom</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    Siempre preferir roles <strong>predefinidos</strong> sobre basicos (principio de menor privilegio).
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>5. APIs</h2>
+                <p>Cada servicio de GCP tiene una API que debes habilitar antes de usarlo.</p>
+                <pre><code># Habilitar API
+gcloud services enable compute.googleapis.com
+
+# Ver APIs habilitadas
+gcloud services list --enabled</code></pre>
+
+                <div class="exam-tip">
+                    Si algo no funciona, primero verifica que la API este habilitada.
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>6. Quotas (Cuotas)</h2>
+                <ul>
+                    <li><strong>Rate quotas:</strong> Limite por tiempo (ej: peticiones por minuto)</li>
+                    <li><strong>Allocation quotas:</strong> Limite de cantidad (ej: max 24 CPUs por region)</li>
+                </ul>
+
+                <div class="exam-tip">
+                    Si necesitas mas, debes solicitar aumento en la consola (IAM & Admin -> Quotas).
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>7. gcloud CLI</h2>
+                <h3>Estructura de comandos</h3>
+                <div class="diagram">
+gcloud [GRUPO] [SUBGRUPO] [ACCION] [NOMBRE] [FLAGS]
+
+Ejemplo:
+gcloud compute instances create mi-vm --zone=us-central1-a
+       |       |         |       |           |
+     grupo   subgrupo  accion  nombre      flag
+                </div>
+
+                <pre><code># Configuracion inicial
+gcloud init
+
+# Ver configuracion actual
+gcloud config list
+
+# Cambiar region por defecto
+gcloud config set compute/region us-central1
+
+# Cambiar zona por defecto
+gcloud config set compute/zone us-central1-a
+
+# Ver ayuda de cualquier comando
+gcloud compute instances create --help</code></pre>
+            </div>
+
+            <div class="card">
+                <h2>Resumen Dia 1</h2>
+                <table>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Dato clave</th>
+                    </tr>
+                    <tr>
+                        <td>Jerarquia</td>
+                        <td>Org -> Carpetas -> Proyectos -> Recursos</td>
+                    </tr>
+                    <tr>
+                        <td>Project ID</td>
+                        <td>Unico global, no se puede cambiar</td>
+                    </tr>
+                    <tr>
+                        <td>Billing</td>
+                        <td>1 proyecto = 1 cuenta billing, 1 billing = muchos proyectos</td>
+                    </tr>
+                    <tr>
+                        <td>IAM</td>
+                        <td>Miembro + Rol sobre Recurso</td>
+                    </tr>
+                    <tr>
+                        <td>Roles</td>
+                        <td>Predefinidos > Basicos (menor privilegio)</td>
+                    </tr>
+                    <tr>
+                        <td>APIs</td>
+                        <td>Debes habilitarlas antes de usar el servicio</td>
+                    </tr>
+                    <tr>
+                        <td>Quotas</td>
+                        <td>Solicitar aumento si necesitas mas</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- DIA 2 -->
+        <section id="dia2">
+            <h1>Dia 2: Compute y Contenedores (~30%)</h1>
+
+            <!-- TABLA COMPARATIVA GENERAL -->
+            <div class="card">
+                <h2>Tabla Comparativa de Servicios de Compute</h2>
+                <table>
+                    <tr>
+                        <th>Caracteristica</th>
+                        <th>Compute Engine</th>
+                        <th>App Engine</th>
+                        <th>Cloud Functions</th>
+                        <th>GKE</th>
+                        <th>Cloud Run</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Tipo</strong></td>
+                        <td><span class="badge badge-blue">IaaS (VMs)</span></td>
+                        <td><span class="badge badge-green">PaaS</span></td>
+                        <td><span class="badge badge-purple">FaaS</span></td>
+                        <td><span class="badge badge-orange">CaaS</span></td>
+                        <td><span class="badge badge-green">Serverless CaaS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nivel de abstraccion</strong></td>
+                        <td>Mas bajo</td>
+                        <td>Alto</td>
+                        <td>Mas alto</td>
+                        <td>Medio</td>
+                        <td>Alto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Unidad de despliegue</strong></td>
+                        <td>Maquina virtual</td>
+                        <td>Aplicacion web</td>
+                        <td>Funcion individual</td>
+                        <td>Contenedores en pods</td>
+                        <td>Contenedor</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Escalado</strong></td>
+                        <td>Manual o MIG</td>
+                        <td>Automatico</td>
+                        <td>Automatico</td>
+                        <td>Automatico (config)</td>
+                        <td>Automatico (escala a 0)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Facturacion</strong></td>
+                        <td>Por recursos</td>
+                        <td>Por solicitud/uso</td>
+                        <td>Por invocacion</td>
+                        <td>Por recursos</td>
+                        <td>Por solicitud/uso</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gestion de infra</strong></td>
+                        <td>Tu gestionas todo</td>
+                        <td>Google gestiona</td>
+                        <td>Google gestiona</td>
+                        <td>Compartida</td>
+                        <td>Google gestiona</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Estado</strong></td>
+                        <td>Stateful</td>
+                        <td>Stateless</td>
+                        <td>Stateless</td>
+                        <td>Stateful/Stateless</td>
+                        <td>Stateless</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Protocolos</strong></td>
+                        <td>Cualquiera</td>
+                        <td>HTTP/s</td>
+                        <td>Eventos/triggers</td>
+                        <td>Cualquiera</td>
+                        <td>HTTP/s, WebSockets</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tiempo max ejecucion</strong></td>
+                        <td>Sin limite</td>
+                        <td>Depende entorno</td>
+                        <td>60 min (2nd gen)</td>
+                        <td>Sin limite</td>
+                        <td>60 min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Portabilidad</strong></td>
+                        <td>Baja</td>
+                        <td>Media</td>
+                        <td>Alta (Knative)</td>
+                        <td>Alta (Kubernetes)</td>
+                        <td>Alta (Knative)</td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>Regla rapida para elegir:</strong>
+                    <ul>
+                        <li>Control total del SO/red? → <strong>Compute Engine</strong></li>
+                        <li>App web simple sin contenedores? → <strong>App Engine</strong></li>
+                        <li>Solo una funcion que responde a eventos? → <strong>Cloud Functions</strong></li>
+                        <li>Microservicios complejos con Kubernetes? → <strong>GKE</strong></li>
+                        <li>Contenedores sin gestionar infraestructura? → <strong>Cloud Run</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========== 1. COMPUTE ENGINE ========== -->
+            <div class="card">
+                <h2>1. Compute Engine <span class="badge badge-blue">IaaS</span></h2>
+                <p>Maquinas virtuales que tu controlas completamente. El nivel mas bajo de abstraccion.</p>
+
+                <h3>Que es?</h3>
+                <ul>
+                    <li>VMs donde tu decides SO, red, firewall, discos, todo</li>
+                    <li>Pagas por recursos provisionados (hora/segundo)</li>
+                    <li>Puede ser Stateful (mantiene estado)</li>
+                </ul>
+
+                <h3>Tipos de maquinas</h3>
+                <table>
+                    <tr>
+                        <th>Familia</th>
+                        <th>Uso</th>
+                        <th>Cuando elegir</th>
+                    </tr>
+                    <tr>
+                        <td>E2</td>
+                        <td>General, economico</td>
+                        <td>Cargas pequenas/medianas</td>
+                    </tr>
+                    <tr>
+                        <td>N2/N2D</td>
+                        <td>Equilibrio precio/rendimiento</td>
+                        <td>Produccion general</td>
+                    </tr>
+                    <tr>
+                        <td>C2/C3</td>
+                        <td>Alto CPU</td>
+                        <td>Procesamiento intensivo, gaming</td>
+                    </tr>
+                    <tr>
+                        <td>M2/M3</td>
+                        <td>Alta memoria</td>
+                        <td>Bases de datos en memoria, SAP</td>
+                    </tr>
+                    <tr>
+                        <td>Custom</td>
+                        <td>Tu defines vCPUs y RAM</td>
+                        <td>Cuando los predefinidos no encajan</td>
+                    </tr>
+                </table>
+
+                <h3>Casos de uso</h3>
+                <ul>
+                    <li>Migracion de aplicaciones legacy (lift-and-shift)</li>
+                    <li>Aplicaciones Windows con licencias especificas</li>
+                    <li>Cargas que requieren GPUs (ML, video)</li>
+                    <li>SAP HANA, bases de datos tradicionales</li>
+                    <li>Control total sobre SO, red y configuracion</li>
+                </ul>
+
+                <div class="exam-tip">
+                    "Migrar aplicacion existente sin cambios" o "licencias especificas" o "control total del SO" = <strong>Compute Engine</strong>
+                </div>
+
+                <h3>Spot VMs (antes Preemptible)</h3>
+                <table>
+                    <tr>
+                        <th>Caracteristica</th>
+                        <th>Detalle</th>
+                    </tr>
+                    <tr>
+                        <td>Precio</td>
+                        <td>Hasta 91% mas barato</td>
+                    </tr>
+                    <tr>
+                        <td>Duracion</td>
+                        <td>Google puede apagarlas con 30 segundos de aviso</td>
+                    </tr>
+                    <tr>
+                        <td>Uso ideal</td>
+                        <td>Trabajos batch, procesamiento, tareas tolerantes a fallas</td>
+                    </tr>
+                    <tr>
+                        <td>NO usar para</td>
+                        <td>Bases de datos, apps criticas, produccion</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    "tolera interrupciones" + "minimizar costos" = <strong>Spot VM</strong>
+                </div>
+
+                <h3>Discos Persistentes</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Caracteristica</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td>Zonal</td>
+                        <td>En una sola zona</td>
+                        <td>Desarrollo, costo bajo</td>
+                    </tr>
+                    <tr>
+                        <td>Regional</td>
+                        <td>Replicado en 2 zonas</td>
+                        <td>Produccion, alta disponibilidad</td>
+                    </tr>
+                    <tr>
+                        <td>Hyperdisk</td>
+                        <td>Alto rendimiento configurable</td>
+                        <td>Bases de datos exigentes</td>
+                    </tr>
+                </table>
+
+                <h3>Snapshot Schedule Policy</h3>
+                <div class="key-point">
+                    <strong>Por que usar policy y NO cron job en la VM?</strong>
+                    <ul>
+                        <li>Si la VM esta apagada, el cron no funciona - la policy si</li>
+                        <li>GCP lo gestiona automaticamente</li>
+                        <li>Solucion nativa, mas confiable</li>
+                    </ul>
+                </div>
+
+                <div class="exam-tip">
+                    Siempre preferir soluciones administradas/nativas de GCP sobre scripts manuales.
+                </div>
+
+                <h3>Comandos Compute Engine</h3>
+                <pre><code># Crear VM
+gcloud compute instances create mi-vm \
+  --zone=us-central1-a \
+  --machine-type=e2-medium
+
+# Crear Spot VM
+gcloud compute instances create mi-spot-vm \
+  --zone=us-central1-a \
+  --provisioning-model=SPOT
+
+# Listar VMs
+gcloud compute instances list
+
+# Conectar por SSH
+gcloud compute ssh mi-vm --zone=us-central1-a
+
+# Crear snapshot manual
+gcloud compute disks snapshot mi-disco --zone=us-central1-a
+
+# Crear schedule policy
+gcloud compute resource-policies create snapshot-schedule mi-policy \
+  --region=us-central1 \
+  --max-retention-days=14 \
+  --start-time=02:00 \
+  --daily-schedule</code></pre>
+            </div>
+
+            <!-- Instance Templates y MIGs -->
+            <div class="card">
+                <h2>Instance Templates y MIGs</h2>
+                <p><strong>Instance Template:</strong> Plantilla/receta para crear VMs identicas. Son <strong>inmutables</strong>.</p>
+
+                <p><strong>Managed Instance Group (MIG):</strong> Grupo de VMs identicas creadas desde un template.</p>
+
+                <div class="diagram">
+Instance Template (receta)
+        |
+        v
+Managed Instance Group
+        |
+   VM1  VM2  VM3  (identicas)
+                </div>
+
+                <h3>Beneficios MIG</h3>
+                <ul>
+                    <li><strong>Autoscaling:</strong> Crea/elimina VMs segun demanda</li>
+                    <li><strong>Self-healing:</strong> Reemplaza VMs que fallan automaticamente</li>
+                    <li><strong>Rolling updates:</strong> Actualiza sin downtime</li>
+                </ul>
+
+                <h3>Rolling Updates</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Comportamiento</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td><strong>PROACTIVE</strong></td>
+                        <td>Actualiza inmediatamente, usa MAS recursos</td>
+                        <td>"Lo mas rapido posible"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OPPORTUNISTIC</strong></td>
+                        <td>Espera oportunidad natural, recursos MINIMOS</td>
+                        <td>"Minimizar recursos"</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"recursos minimos" = <strong>OPPORTUNISTIC</strong></li>
+                        <li>"lo mas rapido" o "inmediato" = <strong>PROACTIVE</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========== 2. APP ENGINE ========== -->
+            <div class="card">
+                <h2>2. App Engine <span class="badge badge-green">PaaS</span></h2>
+                <p>Plataforma serverless para aplicaciones web. Google gestiona toda la infraestructura.</p>
+
+                <h3>Que es?</h3>
+                <ul>
+                    <li>PaaS completamente administrado para apps web HTTP/s</li>
+                    <li>Despliegas codigo, Google maneja lo demas</li>
+                    <li>Escala automaticamente segun trafico</li>
+                    <li>Facturacion por solicitud/uso</li>
+                </ul>
+
+                <h3>Dos entornos</h3>
+                <table>
+                    <tr>
+                        <th>Entorno</th>
+                        <th>Caracteristicas</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Standard</strong></td>
+                        <td>
+                            <ul>
+                                <li>Sandbox seguro</li>
+                                <li>Escala a cero</li>
+                                <li>Lenguajes especificos (Python, Java, Go, Node, PHP, Ruby)</li>
+                                <li>Arranque rapido</li>
+                            </ul>
+                        </td>
+                        <td>Apps web simples, respuesta rapida, costos minimos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Flexible</strong></td>
+                        <td>
+                            <ul>
+                                <li>Contenedores Docker</li>
+                                <li>NO escala a cero (minimo 1 instancia)</li>
+                                <li>Cualquier lenguaje/runtime</li>
+                                <li>Mas recursos disponibles</li>
+                            </ul>
+                        </td>
+                        <td>Apps que necesitan dependencias custom, mas recursos</td>
+                    </tr>
+                </table>
+
+                <h3>Casos de uso</h3>
+                <ul>
+                    <li>Aplicaciones web tradicionales (HTTP/s)</li>
+                    <li>APIs y backends web</li>
+                    <li>Microservicios web</li>
+                    <li>Cuando no quieres gestionar infraestructura pero necesitas una app completa</li>
+                </ul>
+
+                <div class="exam-tip">
+                    "App web simple" + "no gestionar infraestructura" + "no contenedores" = <strong>App Engine</strong>
+                </div>
+
+                <h3>Comandos App Engine</h3>
+                <pre><code># Desplegar aplicacion
+gcloud app deploy
+
+# Ver logs
+gcloud app logs tail -s default
+
+# Ver versiones
+gcloud app versions list
+
+# Dirigir trafico a version
+gcloud app services set-traffic default --splits=v2=1</code></pre>
+            </div>
+
+            <!-- ========== 3. CLOUD FUNCTIONS ========== -->
+            <div class="card">
+                <h2>3. Cloud Functions <span class="badge badge-purple">FaaS</span></h2>
+                <p>Funciones serverless que responden a eventos. El nivel mas alto de abstraccion.</p>
+
+                <h3>Que es?</h3>
+                <ul>
+                    <li>FaaS (Function as a Service) - solo escribes la funcion</li>
+                    <li>Se ejecuta en respuesta a eventos (triggers)</li>
+                    <li>Escala automaticamente (incluyendo a cero)</li>
+                    <li>Pagas solo por invocacion y tiempo de ejecucion</li>
+                    <li>Tiempo maximo: 60 min (2nd gen)</li>
+                </ul>
+
+                <h3>Tipos de triggers</h3>
+                <table>
+                    <tr>
+                        <th>Trigger</th>
+                        <th>Evento</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>HTTP</td>
+                        <td>Request HTTP</td>
+                        <td>Webhook, API simple</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Storage</td>
+                        <td>Archivo subido/eliminado</td>
+                        <td>Procesar imagen al subirla</td>
+                    </tr>
+                    <tr>
+                        <td>Pub/Sub</td>
+                        <td>Mensaje publicado</td>
+                        <td>Procesar cola de mensajes</td>
+                    </tr>
+                    <tr>
+                        <td>Firestore</td>
+                        <td>Documento creado/modificado</td>
+                        <td>Enviar notificacion al crear usuario</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Scheduler</td>
+                        <td>Cron job</td>
+                        <td>Tarea programada diaria</td>
+                    </tr>
+                </table>
+
+                <h3>Casos de uso</h3>
+                <ul>
+                    <li>Automatizacion basada en eventos</li>
+                    <li>Procesamiento disparado por Pub/Sub o Cloud Storage</li>
+                    <li>Webhooks simples</li>
+                    <li>Transcodificacion de video al subir archivo</li>
+                    <li>ETL ligero</li>
+                    <li>Glue code entre servicios</li>
+                </ul>
+
+                <div class="exam-tip">
+                    "Ejecutar al subir archivo" o "responder a evento de Pub/Sub" o "automatizar con evento" = <strong>Cloud Functions</strong>
+                </div>
+
+                <h3>1st Gen vs 2nd Gen</h3>
+                <table>
+                    <tr>
+                        <th>Aspecto</th>
+                        <th>1st Gen</th>
+                        <th>2nd Gen</th>
+                    </tr>
+                    <tr>
+                        <td>Basado en</td>
+                        <td>Infraestructura propia</td>
+                        <td>Cloud Run</td>
+                    </tr>
+                    <tr>
+                        <td>Timeout maximo</td>
+                        <td>9 min</td>
+                        <td>60 min</td>
+                    </tr>
+                    <tr>
+                        <td>Concurrencia</td>
+                        <td>1 request por instancia</td>
+                        <td>Hasta 1000 requests</td>
+                    </tr>
+                    <tr>
+                        <td>Trafico splitting</td>
+                        <td>No</td>
+                        <td>Si</td>
+                    </tr>
+                </table>
+
+                <h3>Comandos Cloud Functions</h3>
+                <pre><code># Desplegar funcion HTTP
+gcloud functions deploy mi-funcion \
+  --runtime=python311 \
+  --trigger-http \
+  --allow-unauthenticated
+
+# Desplegar funcion con trigger de Storage
+gcloud functions deploy procesar-imagen \
+  --runtime=python311 \
+  --trigger-bucket=mi-bucket
+
+# Desplegar funcion con trigger de Pub/Sub
+gcloud functions deploy procesar-mensaje \
+  --runtime=python311 \
+  --trigger-topic=mi-topic
+
+# Ver logs
+gcloud functions logs read mi-funcion</code></pre>
+            </div>
+
+            <!-- ========== 4. GKE ========== -->
+            <div class="card">
+                <h2>4. Google Kubernetes Engine (GKE) <span class="badge badge-orange">CaaS</span></h2>
+                <p>Kubernetes administrado para orquestar contenedores a escala.</p>
+
+                <h3>Que es Kubernetes?</h3>
+                <p><strong>Problema:</strong> Tienes 50 contenedores. Como gestionarlos, escalarlos, reiniciarlos?</p>
+                <p><strong>Kubernetes (K8s):</strong> Sistema que orquesta contenedores automaticamente.</p>
+
+                <div class="diagram">
+Tu dices: "Quiero 5 copias de mi app"
+K8s: Las crea, mantiene vivas, escala, balancea trafico
+                </div>
+            </div>
+
+            <!-- ARQUITECTURA DE KUBERNETES - EXPLICACION DETALLADA -->
+            <div class="card">
+                <h2>Arquitectura de Kubernetes: Control Plane, Nodos y Pods</h2>
+
+                <p>Piensa en Kubernetes como una <strong>empresa de delivery</strong>. Vamos a usar esta analogia para entender cada componente:</p>
+
+                <h3>Vision General del Cluster</h3>
+                <div class="diagram">
++==============================================================================+
+|                            CLUSTER DE KUBERNETES                              |
+|                        (Toda la empresa de delivery)                          |
+|                                                                              |
+|  +------------------------+     +----------------------------------------+   |
+|  |     CONTROL PLANE      |     |              NODOS (Workers)           |   |
+|  |    (Las oficinas)      |     |          (Los centros de trabajo)      |   |
+|  |                        |     |                                        |   |
+|  |  - API Server          |     |  +------------+  +------------+        |   |
+|  |  - Scheduler           |     |  |   NODO 1   |  |   NODO 2   |        |   |
+|  |  - Controller Manager  |     |  |            |  |            |        |   |
+|  |  - etcd                |     |  | +---+ +---+|  | +---+ +---+|        |   |
+|  |                        |     |  | |Pod| |Pod||  | |Pod| |Pod||        |   |
+|  |  "Yo decido DONDE      |     |  | +---+ +---+|  | +---+ +---+|        |   |
+|  |   van los Pods"        |     |  |            |  |            |        |   |
+|  +------------------------+     |  +------------+  +------------+        |   |
+|              |                  |                                        |   |
+|              | ordenes          |  "Aqui se EJECUTA el trabajo real"     |   |
+|              +----------------->|                                        |   |
+|                                 +----------------------------------------+   |
++==============================================================================+
+                </div>
+
+                <h3>1. CONTROL PLANE (El Cerebro / Las Oficinas Centrales)</h3>
+
+                <div class="key-point">
+                    <strong>Analogia:</strong> El Control Plane es como las <strong>oficinas centrales</strong> de una empresa de delivery.
+                    Aqui no se hacen entregas, pero se toman TODAS las decisiones: a donde van los repartidores,
+                    cuantos necesitamos, que hacer si uno se enferma, etc.
+                </div>
+
+                <p>El Control Plane tiene varios componentes:</p>
+
+                <table>
+                    <tr>
+                        <th>Componente</th>
+                        <th>Que hace</th>
+                        <th>Analogia</th>
+                    </tr>
+                    <tr>
+                        <td><strong>API Server</strong></td>
+                        <td>Punto de entrada. Recibe todas las peticiones (kubectl, consola, etc.)</td>
+                        <td>La recepcionista que recibe todas las llamadas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scheduler</strong></td>
+                        <td>Decide EN QUE NODO colocar cada Pod nuevo</td>
+                        <td>El coordinador que asigna repartidores a zonas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Controller Manager</strong></td>
+                        <td>Vigila que todo este como deberia. Si un Pod muere, ordena crear otro</td>
+                        <td>El supervisor que verifica que todo funcione</td>
+                    </tr>
+                    <tr>
+                        <td><strong>etcd</strong></td>
+                        <td>Base de datos que guarda TODO el estado del cluster</td>
+                        <td>El archivo donde se guarda toda la informacion</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    En GKE, Google gestiona el Control Plane por ti. Tu NO lo ves ni lo tocas. Solo pagas por los Nodos.
+                </div>
+
+                <h3>2. NODOS (Los Workers / Los Centros de Distribucion)</h3>
+
+                <div class="key-point">
+                    <strong>Analogia:</strong> Los Nodos son como los <strong>centros de distribucion</strong> donde estan los repartidores (Pods).
+                    Son maquinas fisicas o virtuales donde se ejecuta el trabajo real.
+                </div>
+
+                <div class="diagram">
++--------------------------------------------------+
+|                    NODO (Worker)                  |
+|            (Un centro de distribucion)            |
+|                                                  |
+|  Caracteristicas:                                |
+|  - Es una VM de Compute Engine                   |
+|  - Tiene CPU, RAM, disco                         |
+|  - Puede tener varios Pods                       |
+|                                                  |
+|  +--------+  +--------+  +--------+              |
+|  |  Pod   |  |  Pod   |  |  Pod   |              |
+|  | (app1) |  | (app2) |  | (app1) |              |
+|  +--------+  +--------+  +--------+              |
+|                                                  |
+|  Componentes del Nodo:                           |
+|  - kubelet: agente que habla con Control Plane   |
+|  - Container Runtime: Docker/containerd          |
+|  - kube-proxy: maneja la red                     |
++--------------------------------------------------+
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Caracteristica</th>
+                        <th>Descripcion</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Que es fisicamente?</strong></td>
+                        <td>Una VM de Compute Engine (en GKE)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cuantos Pods puede tener?</strong></td>
+                        <td>Depende de los recursos (CPU/RAM). Tipicamente 10-100+</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quien lo gestiona?</strong></td>
+                        <td>En Standard: Tu. En Autopilot: Google</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Que pasa si falla?</strong></td>
+                        <td>Los Pods se re-crean en otros Nodos automaticamente</td>
+                    </tr>
+                </table>
+
+                <h3>3. PODS (Los Trabajadores / Los Repartidores)</h3>
+
+                <div class="key-point">
+                    <strong>Analogia:</strong> Un Pod es como un <strong>repartidor con su moto</strong>.
+                    Es la unidad minima de trabajo. El repartidor (contenedor) usa la moto (recursos del Pod) para hacer su trabajo.
+                </div>
+
+                <div class="diagram">
++------------------------------------------+
+|                   POD                     |
+|        (Un repartidor con su moto)        |
+|                                          |
+|  +----------------------------------+    |
+|  |          CONTENEDOR              |    |
+|  |     (El repartidor en si)        |    |
+|  |                                  |    |
+|  |  - Tu aplicacion corriendo       |    |
+|  |  - Codigo + dependencias         |    |
+|  |  - Ejemplo: nginx, tu-api, etc.  |    |
+|  +----------------------------------+    |
+|                                          |
+|  Recursos del Pod (la moto):             |
+|  - IP propia (interna del cluster)       |
+|  - Volumen de almacenamiento             |
+|  - CPU y RAM asignados                   |
+|                                          |
++------------------------------------------+
+
+Caracteristicas CLAVE del Pod:
+- Es EFIMERO: puede morir y renacer con IP diferente
+- Normalmente tiene 1 contenedor (a veces mas)
+- NO lo creas directamente, usas un Deployment
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Pregunta</th>
+                        <th>Respuesta</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Un Pod = Un Contenedor?</strong></td>
+                        <td>Casi siempre si. Pero puede tener varios contenedores que trabajan juntos (sidecar pattern)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tiene IP?</strong></td>
+                        <td>Si, una IP interna del cluster. Pero CAMBIA si el Pod se recrea</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Es permanente?</strong></td>
+                        <td>NO! Es efimero. Puede morir en cualquier momento y K8s crea otro</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Como lo creo?</strong></td>
+                        <td>No directamente. Creas un Deployment que gestiona los Pods</td>
+                    </tr>
+                </table>
+
+                <h3>Como Interactuan: El Flujo Completo</h3>
+
+                <div class="diagram">
+TU: "kubectl apply -f deployment.yaml" (quiero 3 replicas de mi-app)
+ |
+ v
++------------------+
+|   API SERVER     |  <-- Recibe tu peticion
++------------------+
+         |
+         v
++------------------+
+|    SCHEDULER     |  <-- "Voy a poner Pod1 en Nodo1, Pod2 en Nodo2, Pod3 en Nodo1"
++------------------+
+         |
+         v
++------------------+
+| CONTROLLER MGR   |  <-- "Voy a vigilar que siempre haya 3 Pods"
++------------------+
+         |
+         v
++-------------------------------------------------------+
+|                      NODOS                            |
+|                                                       |
+|   Nodo 1                    Nodo 2                    |
+|   +-------+-------+         +-------+                 |
+|   | Pod 1 | Pod 3 |         | Pod 2 |                 |
+|   |mi-app |mi-app |         |mi-app |                 |
+|   +-------+-------+         +-------+                 |
+|                                                       |
++-------------------------------------------------------+
+
+Si Pod 2 muere:
+1. Controller Manager detecta: "Solo hay 2 Pods, deberia haber 3!"
+2. Scheduler decide: "Voy a crear Pod 4 en Nodo 1"
+3. Nodo 1 crea Pod 4
+4. Volvemos a tener 3 Pods
+                </div>
+
+                <h3>Ejemplo Practico: Desplegando una App</h3>
+
+                <div class="diagram">
+Paso 1: Defines un Deployment
++--------------------------------+
+| Deployment: mi-api             |
+| replicas: 3                    |
+| image: mi-api:v1               |
++--------------------------------+
+        |
+        | (K8s crea automaticamente)
+        v
+Paso 2: Se crean 3 Pods
++--------+  +--------+  +--------+
+| Pod 1  |  | Pod 2  |  | Pod 3  |
+|10.0.1.5|  |10.0.2.3|  |10.0.1.8|
++--------+  +--------+  +--------+
+        \       |       /
+         \      |      /
+          v     v     v
+Paso 3: Service los agrupa con IP fija
++--------------------------------+
+| Service: mi-api-service        |
+| IP: 10.0.0.100 (FIJA)          |
+| Balancea trafico a los 3 Pods  |
++--------------------------------+
+              |
+              v
+Paso 4: Ingress expone al mundo
++--------------------------------+
+| Ingress                        |
+| api.miempresa.com -> Service   |
++--------------------------------+
+              |
+              v
+          INTERNET
+                </div>
+
+                <h3>Resumen Visual: La Jerarquia</h3>
+
+                <div class="diagram">
+CLUSTER (toda la infraestructura)
+    |
+    +-- CONTROL PLANE (el cerebro, Google lo gestiona)
+    |       |
+    |       +-- API Server, Scheduler, Controller, etcd
+    |
+    +-- NODOS (las maquinas workers)
+            |
+            +-- NODO 1 (una VM)
+            |       |
+            |       +-- Pod A (contenedor corriendo)
+            |       +-- Pod B (contenedor corriendo)
+            |
+            +-- NODO 2 (otra VM)
+                    |
+                    +-- Pod C (contenedor corriendo)
+                    +-- Pod D (contenedor corriendo)
+
+REGLA SIMPLE:
+- Cluster tiene Nodos
+- Nodos tienen Pods
+- Pods tienen Contenedores
+- Contenedores tienen tu App
+                </div>
+
+                <div class="exam-tip">
+                    <strong>Para el examen recuerda:</strong>
+                    <ul>
+                        <li><strong>Control Plane:</strong> Toma decisiones, Google lo gestiona en GKE</li>
+                        <li><strong>Nodo:</strong> VM donde corren los Pods. En Standard tu los gestionas, en Autopilot Google</li>
+                        <li><strong>Pod:</strong> Unidad minima, contiene contenedor(es), es EFIMERO (IP cambia)</li>
+                        <li><strong>Por que necesitas Service?</strong> Porque los Pods mueren y cambian IP. Service da IP fija.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Zonal vs Regional</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Ubicacion</th>
+                        <th>Alta disponibilidad</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td>Zonal</td>
+                        <td>Una zona (us-central1-a)</td>
+                        <td>NO - si la zona falla, todo cae</td>
+                        <td>Desarrollo, piloto</td>
+                    </tr>
+                    <tr>
+                        <td>Regional</td>
+                        <td>Multiples zonas (a, b, c)</td>
+                        <td>SI - si una zona falla, sigue</td>
+                        <td>Produccion critica</td>
+                    </tr>
+                </table>
+
+                <h3>Autopilot vs Standard</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Quien gestiona los nodos</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td>Autopilot</td>
+                        <td>Google (no ves los nodos)</td>
+                        <td>Simplicidad, pagar por Pod</td>
+                    </tr>
+                    <tr>
+                        <td>Standard</td>
+                        <td>Tu gestionas los nodos</td>
+                        <td>Control total, GPUs, config avanzada</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"GPUs" / "control granular" / "modificar nodos" = <strong>GKE Standard</strong></li>
+                        <li>"Simplicidad" / "no gestionar infraestructura" = <strong>GKE Autopilot</strong></li>
+                        <li>"Produccion critica" / "99.9% uptime" = <strong>Regional</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Casos de uso GKE</h3>
+                <ul>
+                    <li>Arquitecturas de microservicios complejas</li>
+                    <li>Aplicaciones que necesitan protocolos mas alla de HTTP</li>
+                    <li>Estrategias multi-cloud o hibridas</li>
+                    <li>Equipos con experiencia en Kubernetes</li>
+                    <li>Aplicaciones stateful que requieren control fino</li>
+                    <li>Necesidad de GPUs para contenedores</li>
+                </ul>
+
+                <h3>Objetos de Kubernetes</h3>
+                <div class="diagram">
+                Deployment
+                    |
+               (gestiona)
+                    |
+     +------+------+------+
+     v      v      v      v
+   Pod 1  Pod 2  Pod 3
+     |      |      |
+     +------+------+
+            |
+       (expone)
+            |
+        Service
+            |
+       (rutea HTTP)
+            |
+        Ingress
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Objeto</th>
+                        <th>Que hace</th>
+                        <th>Analogia</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Pod</strong></td>
+                        <td>Contiene contenedor(es). Es efimero.</td>
+                        <td>El empleado</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment</strong></td>
+                        <td>Gestiona y escala pods identicos</td>
+                        <td>El gerente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Service</strong></td>
+                        <td>Expone pods con IP fija</td>
+                        <td>La recepcion (entrada estable)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ingress</strong></td>
+                        <td>Load balancer HTTP con routing por URL</td>
+                        <td>La puerta principal con senales</td>
+                    </tr>
+                </table>
+
+                <h3>Tipos de Service</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Que hace</th>
+                        <th>Acceso</th>
+                    </tr>
+                    <tr>
+                        <td>ClusterIP</td>
+                        <td>IP interna del cluster</td>
+                        <td>Solo dentro del cluster</td>
+                    </tr>
+                    <tr>
+                        <td>NodePort</td>
+                        <td>Expone puerto en cada nodo</td>
+                        <td>Desde fuera, por IP de nodo</td>
+                    </tr>
+                    <tr>
+                        <td>LoadBalancer</td>
+                        <td>Crea Network Load Balancer (L4)</td>
+                        <td>Desde internet</td>
+                    </tr>
+                </table>
+
+                <h3>Service vs Ingress</h3>
+                <table>
+                    <tr>
+                        <th>Service LoadBalancer</th>
+                        <th>Ingress</th>
+                    </tr>
+                    <tr>
+                        <td>Network Load Balancer (L4)</td>
+                        <td>Application Load Balancer (L7)</td>
+                    </tr>
+                    <tr>
+                        <td>TCP/UDP</td>
+                        <td>HTTP/HTTPS</td>
+                    </tr>
+                    <tr>
+                        <td>NO rutea por URL</td>
+                        <td>SI rutea por URL</td>
+                    </tr>
+                    <tr>
+                        <td>Un servicio por LB</td>
+                        <td>Multiples servicios por LB</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Routing por URL" / "Application LB" = <strong>Ingress</strong></li>
+                        <li>"Load Balancer simple TCP" = <strong>Service tipo LoadBalancer</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Comandos kubectl</h3>
+                <pre><code># Conectar a cluster
+gcloud container clusters get-credentials mi-cluster --zone=us-central1-a
+
+# Ver pods, services, deployments, ingress
+kubectl get pods
+kubectl get services
+kubectl get deployments
+kubectl get ingress
+
+# Aplicar configuracion
+kubectl apply -f deployment.yaml
+
+# Escalar deployment
+kubectl scale deployment mi-app --replicas=5
+
+# Ver logs de un pod
+kubectl logs mi-pod
+
+# Describir un recurso
+kubectl describe pod mi-pod</code></pre>
+            </div>
+
+            <!-- ========== 5. CLOUD RUN ========== -->
+            <div class="card">
+                <h2>5. Cloud Run <span class="badge badge-green">Serverless CaaS</span></h2>
+                <p>Serverless para contenedores. Toda la simplicidad de serverless con la flexibilidad de contenedores.</p>
+
+                <h3>Que es?</h3>
+                <ul>
+                    <li>Ejecuta contenedores sin gestionar infraestructura</li>
+                    <li>Escala a cero (no pagas si no hay trafico)</li>
+                    <li>Escala automaticamente segun requests</li>
+                    <li>Solo pagas por tiempo de ejecucion</li>
+                    <li>Basado en Knative (portable)</li>
+                    <li>Tiempo maximo: 60 min</li>
+                </ul>
+
+                <h3>Kubernetes vs Cloud Run</h3>
+                <table>
+                    <tr>
+                        <th>Aspecto</th>
+                        <th>GKE</th>
+                        <th>Cloud Run</th>
+                    </tr>
+                    <tr>
+                        <td>Gestion</td>
+                        <td>Tu gestionas cluster</td>
+                        <td>Google gestiona todo</td>
+                    </tr>
+                    <tr>
+                        <td>Complejidad</td>
+                        <td>Alta</td>
+                        <td>Baja</td>
+                    </tr>
+                    <tr>
+                        <td>Escala a cero</td>
+                        <td>No</td>
+                        <td>Si</td>
+                    </tr>
+                    <tr>
+                        <td>Costo minimo</td>
+                        <td>Pagas nodos siempre</td>
+                        <td>$0 sin trafico</td>
+                    </tr>
+                    <tr>
+                        <td>GPUs</td>
+                        <td>Si</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>Protocolos</td>
+                        <td>Cualquiera</td>
+                        <td>HTTP/s, WebSockets</td>
+                    </tr>
+                    <tr>
+                        <td>Ideal para</td>
+                        <td>Apps complejas, microservicios con control</td>
+                        <td>APIs simples, trafico variable</td>
+                    </tr>
+                </table>
+
+                <h3>Casos de uso</h3>
+                <ul>
+                    <li>APIs y servicios web en contenedores</li>
+                    <li>Cuando quieres contenedores sin gestionar Kubernetes</li>
+                    <li>Procesamiento de datos y webhooks</li>
+                    <li>Aplicaciones con trafico variable (escala a 0)</li>
+                    <li>Portabilidad con Knative</li>
+                </ul>
+
+                <div class="exam-tip">
+                    "Contenedor" + "serverless" + "trafico variable" + "escala a cero" = <strong>Cloud Run</strong>
+                </div>
+
+                <h3>Autoscaling Settings</h3>
+                <table>
+                    <tr>
+                        <th>Setting</th>
+                        <th>Que controla</th>
+                        <th>Cuando configurar</th>
+                    </tr>
+                    <tr>
+                        <td>Min instances</td>
+                        <td>Instancias siempre activas</td>
+                        <td>Evitar cold starts</td>
+                    </tr>
+                    <tr>
+                        <td>Max instances</td>
+                        <td>Limite maximo de instancias</td>
+                        <td><strong>Limitar costos / Limitar conexiones a DB</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Concurrency</td>
+                        <td>Requests simultaneos por instancia</td>
+                        <td>Cuando tu app no maneja bien concurrencia</td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>Clave:</strong> Cada instancia abre conexiones a la DB. Mas instancias = mas conexiones. Para limitar conexiones → limitar <strong>Max instances</strong>.
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Limitar costos" o "limitar conexiones a DB" = <strong>Max instances</strong></li>
+                        <li>"Evitar latencia inicial" / "cold starts" = <strong>Min instances</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Comandos Cloud Run</h3>
+                <pre><code># Desplegar
+gcloud run deploy mi-servicio \
+  --image=gcr.io/proyecto/imagen \
+  --region=us-central1 \
+  --max-instances=10 \
+  --min-instances=1
+
+# Listar servicios
+gcloud run services list
+
+# Ver revisiones (versiones)
+gcloud run revisions list
+
+# Actualizar trafico (canary deployment)
+gcloud run services update-traffic mi-servicio \
+  --to-revisions=mi-servicio-v2=10</code></pre>
+            </div>
+
+            <!-- ========== RESUMEN FINAL ========== -->
+            <div class="card">
+                <h2>Resumen: Cual elegir?</h2>
+                <table>
+                    <tr>
+                        <th>Necesidad</th>
+                        <th>Servicio</th>
+                    </tr>
+                    <tr>
+                        <td>Control total del OS</td>
+                        <td><span class="badge badge-blue">Compute Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>Migrar VMs existentes</td>
+                        <td><span class="badge badge-blue">Compute Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>VMs identicas con autoscaling</td>
+                        <td><span class="badge badge-blue">Compute Engine + MIG</span></td>
+                    </tr>
+                    <tr>
+                        <td>Trabajos batch economicos</td>
+                        <td><span class="badge badge-blue">Compute Engine + Spot VMs</span></td>
+                    </tr>
+                    <tr>
+                        <td>App web simple sin contenedores</td>
+                        <td><span class="badge badge-green">App Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>Funcion que responde a eventos</td>
+                        <td><span class="badge badge-purple">Cloud Functions</span></td>
+                    </tr>
+                    <tr>
+                        <td>Orquestacion de contenedores compleja</td>
+                        <td><span class="badge badge-orange">GKE</span></td>
+                    </tr>
+                    <tr>
+                        <td>Microservicios con control total</td>
+                        <td><span class="badge badge-orange">GKE Standard</span></td>
+                    </tr>
+                    <tr>
+                        <td>GPUs para contenedores</td>
+                        <td><span class="badge badge-orange">GKE Standard</span></td>
+                    </tr>
+                    <tr>
+                        <td>Contenedor sin gestionar infra</td>
+                        <td><span class="badge badge-green">Cloud Run</span></td>
+                    </tr>
+                    <tr>
+                        <td>Escalar a cero, trafico impredecible</td>
+                        <td><span class="badge badge-green">Cloud Run</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Preguntas Tipicas del Examen</h2>
+                <table>
+                    <tr>
+                        <th>La pregunta dice...</th>
+                        <th>Respuesta</th>
+                    </tr>
+                    <tr>
+                        <td>"Migrar VM existente sin cambios"</td>
+                        <td><span class="badge badge-blue">Compute Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Aplicacion Windows con licencia"</td>
+                        <td><span class="badge badge-blue">Compute Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Tolera interrupciones + minimizar costos"</td>
+                        <td><span class="badge badge-blue">Spot VMs</span></td>
+                    </tr>
+                    <tr>
+                        <td>"App web simple, no gestionar infra"</td>
+                        <td><span class="badge badge-green">App Engine</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Ejecutar al subir archivo a GCS"</td>
+                        <td><span class="badge badge-purple">Cloud Functions</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Responder a mensaje de Pub/Sub"</td>
+                        <td><span class="badge badge-purple">Cloud Functions</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Microservicios con Kubernetes"</td>
+                        <td><span class="badge badge-orange">GKE</span></td>
+                    </tr>
+                    <tr>
+                        <td>"GPUs para contenedores"</td>
+                        <td><span class="badge badge-orange">GKE Standard</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Contenedor serverless, escala a 0"</td>
+                        <td><span class="badge badge-green">Cloud Run</span></td>
+                    </tr>
+                    <tr>
+                        <td>"Limitar conexiones a base de datos"</td>
+                        <td>Cloud Run <strong>Max instances</strong></td>
+                    </tr>
+                    <tr>
+                        <td>"Evitar cold starts"</td>
+                        <td>Cloud Run <strong>Min instances</strong></td>
+                    </tr>
+                    <tr>
+                        <td>"Rolling update con recursos minimos"</td>
+                        <td>MIG <strong>OPPORTUNISTIC</strong></td>
+                    </tr>
+                    <tr>
+                        <td>"Rolling update lo mas rapido posible"</td>
+                        <td>MIG <strong>PROACTIVE</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- DIA 3 -->
+        <section id="dia3">
+            <h1>Dia 3: Storage, Databases y Networking</h1>
+
+            <div class="card">
+                <h2>1. Cloud Storage</h2>
+                <table>
+                    <tr>
+                        <th>Clase</th>
+                        <th>Minimo almacenamiento</th>
+                        <th>Frecuencia acceso</th>
+                        <th>Caso de uso</th>
+                    </tr>
+                    <tr>
+                        <td>Standard</td>
+                        <td>Ninguno</td>
+                        <td>Frecuente (diario)</td>
+                        <td>Datos "calientes"</td>
+                    </tr>
+                    <tr>
+                        <td>Nearline</td>
+                        <td>30 dias</td>
+                        <td>~1 vez/mes</td>
+                        <td>Backups mensuales</td>
+                    </tr>
+                    <tr>
+                        <td>Coldline</td>
+                        <td>90 dias</td>
+                        <td>~1 vez/ano</td>
+                        <td>Disaster recovery</td>
+                    </tr>
+                    <tr>
+                        <td>Archive</td>
+                        <td>365 dias</td>
+                        <td>Casi nunca</td>
+                        <td>Cumplimiento legal 7+ anos</td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>Regla de costos:</strong> Menos acceso = mas barato almacenar, pero mas caro recuperar
+                </div>
+
+                <h3>Lifecycle Policies</h3>
+                <p><strong>Condiciones:</strong> Age, CreatedBefore, MatchesStorageClass, IsLive</p>
+                <p><strong>Acciones:</strong> SetStorageClass, Delete</p>
+            </div>
+
+            <div class="card">
+                <h2>2. Bases de Datos</h2>
+                <div class="diagram">
+Necesitas SQL?
++-- SI --> Escala global con consistencia fuerte?
+|          +-- SI --> Spanner
+|          +-- NO --> Es para analisis/reportes?
+|                     +-- SI --> BigQuery
+|                     +-- NO --> Cloud SQL
++-- NO --> App movil/web con sincronizacion?
+           +-- SI --> Firestore
+           +-- NO --> Alto volumen, IoT, time-series?
+                      +-- SI --> Bigtable
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Tipo</th>
+                        <th>SQL</th>
+                        <th>Mejor para</th>
+                    </tr>
+                    <tr>
+                        <td>Cloud SQL</td>
+                        <td>Relacional</td>
+                        <td>MySQL, PostgreSQL, SQL Server</td>
+                        <td>Apps web tradicionales</td>
+                    </tr>
+                    <tr>
+                        <td>Spanner</td>
+                        <td>Relacional</td>
+                        <td>SQL propio</td>
+                        <td>Banca, apps globales</td>
+                    </tr>
+                    <tr>
+                        <td>BigQuery</td>
+                        <td>Data Warehouse</td>
+                        <td>SQL estandar</td>
+                        <td>Analisis, dashboards</td>
+                    </tr>
+                    <tr>
+                        <td>Firestore</td>
+                        <td>NoSQL documento</td>
+                        <td>No</td>
+                        <td>Mobile, web, tiempo real</td>
+                    </tr>
+                    <tr>
+                        <td>Bigtable</td>
+                        <td>NoSQL columnar</td>
+                        <td>No</td>
+                        <td>IoT, AdTech, series de tiempo</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>3. VPC (Virtual Private Cloud)</h2>
+                <ul>
+                    <li><strong>Global:</strong> Una VPC abarca todas las regiones</li>
+                    <li><strong>Subnets son regionales:</strong> Cada subnet existe en UNA region</li>
+                    <li><strong>Comunicacion interna:</strong> VMs en la misma VPC se comunican aunque esten en diferentes regiones</li>
+                </ul>
+
+                <h3>Tipos de VPC</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Subnets</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td>Auto mode</td>
+                        <td>Crea una subnet en CADA region automaticamente</td>
+                        <td>Pruebas, desarrollo</td>
+                    </tr>
+                    <tr>
+                        <td>Custom mode</td>
+                        <td>Tu creas las subnets que necesitas</td>
+                        <td>Produccion, control total</td>
+                    </tr>
+                </table>
+
+                <h3>Shared VPC</h3>
+                <p>Permite compartir una VPC entre multiples proyectos de la misma organizacion.</p>
+                <ul>
+                    <li><strong>Host Project:</strong> El proyecto que contiene la VPC compartida</li>
+                    <li><strong>Service Projects:</strong> Los proyectos que usan la VPC del Host</li>
+                </ul>
+
+                <div class="exam-tip">
+                    "Multiples proyectos compartiendo una red" = <strong>Shared VPC</strong>
+                </div>
+
+                <h3>Cloud NAT</h3>
+                <p>Permite que VMs sin IP publica accedan a internet sin exponerse.</p>
+
+                <div class="exam-tip">
+                    "VMs privadas necesitan salir a internet" = <strong>Cloud NAT</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>4. Load Balancers</h2>
+                <table>
+                    <tr>
+                        <th>Familia</th>
+                        <th>Capa OSI</th>
+                        <th>Protocolo</th>
+                        <th>Entiende URLs</th>
+                    </tr>
+                    <tr>
+                        <td>Application LB</td>
+                        <td>Capa 7</td>
+                        <td>HTTP/HTTPS</td>
+                        <td>SI</td>
+                    </tr>
+                    <tr>
+                        <td>Network LB</td>
+                        <td>Capa 4</td>
+                        <td>TCP/UDP</td>
+                        <td>NO</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+Load Balancers
++-- Application LB (Capa 7 - HTTP/HTTPS)
+|   +-- Global external      <-- Web apps globales
+|   +-- Regional external    <-- Web apps regionales
+|   +-- Regional internal    <-- APIs internas
+|
++-- Network LB (Capa 4 - TCP/UDP)
+    +-- Proxy mode (termina conexion)
+    +-- Passthrough mode (pasa directo) <-- Gaming, bajo latencia
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Capa 7" / "HTTP" / "routing por URL" = <strong>Application LB</strong></li>
+                        <li>"Capa 4" / "TCP/UDP" = <strong>Network LB</strong></li>
+                        <li>"Bajo latencia" / "conexion directa" = <strong>Passthrough</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>5. Conectividad Hibrida</h2>
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Conexion</th>
+                    </tr>
+                    <tr>
+                        <td>Cloud VPN</td>
+                        <td>Tunel IPsec a traves de internet</td>
+                    </tr>
+                    <tr>
+                        <td>Dedicated Interconnect</td>
+                        <td>Conexion fisica directa a Google</td>
+                    </tr>
+                    <tr>
+                        <td>Partner Interconnect</td>
+                        <td>A traves de un proveedor de servicios</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- DIA 4 -->
+        <section id="dia4">
+            <h1>Dia 4: Monitoring y Operations (~27%)</h1>
+
+            <div class="card">
+                <h2>1. Cloud Monitoring</h2>
+                <p><strong>Alerta = Condicion + Canal de notificacion</strong></p>
+
+                <h3>Configuracion de Alertas</h3>
+                <table>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Descripcion</th>
+                    </tr>
+                    <tr>
+                        <td>Resource</td>
+                        <td>Que recurso monitorear</td>
+                    </tr>
+                    <tr>
+                        <td>Metric</td>
+                        <td>Que medir (ej: CPU utilization)</td>
+                    </tr>
+                    <tr>
+                        <td>Threshold</td>
+                        <td>Umbral (ej: 0.60 = 60%)</td>
+                    </tr>
+                    <tr>
+                        <td>Duration</td>
+                        <td>Por cuanto tiempo</td>
+                    </tr>
+                </table>
+
+                <h3>Trigger - MUY IMPORTANTE</h3>
+                <table>
+                    <tr>
+                        <th>Trigger</th>
+                        <th>Significado</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td>any time series violates</td>
+                        <td>Alerta si CUALQUIER VM viola</td>
+                        <td>"cada instancia", "cualquier VM"</td>
+                    </tr>
+                    <tr>
+                        <td>all time series violate</td>
+                        <td>Alerta solo si TODAS violan</td>
+                        <td>"todas las instancias deben..."</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>2. Ops Agent</h2>
+                <p>Agente que instalas en VMs para enviar metricas y logs adicionales.</p>
+
+                <h3>Metricas disponibles por defecto en VMs</h3>
+                <table>
+                    <tr>
+                        <th>Metrica</th>
+                        <th>Sin Ops Agent</th>
+                        <th>Con Ops Agent</th>
+                    </tr>
+                    <tr>
+                        <td>CPU utilization</td>
+                        <td>SI</td>
+                        <td>SI</td>
+                    </tr>
+                    <tr>
+                        <td>Disk I/O</td>
+                        <td>SI</td>
+                        <td>SI</td>
+                    </tr>
+                    <tr>
+                        <td>Network traffic</td>
+                        <td>SI</td>
+                        <td>SI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Memory (RAM)</strong></td>
+                        <td><span class="badge badge-red">NO</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Logs de aplicacion</td>
+                        <td>NO</td>
+                        <td>SI</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    "Metricas de memoria de VM" o "Logs de aplicacion custom" = <strong>Instalar Ops Agent</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>3. Cloud Logging</h2>
+
+                <h3>Tipos de Audit Logs</h3>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Que registra</th>
+                        <th>Habilitado</th>
+                    </tr>
+                    <tr>
+                        <td>Admin Activity</td>
+                        <td>Crear, eliminar, modificar recursos</td>
+                        <td>Siempre</td>
+                    </tr>
+                    <tr>
+                        <td>Data Access</td>
+                        <td>Lectura/escritura de datos</td>
+                        <td>Manual</td>
+                    </tr>
+                    <tr>
+                        <td>System Event</td>
+                        <td>Eventos de Google</td>
+                        <td>Siempre</td>
+                    </tr>
+                    <tr>
+                        <td>Policy Denied</td>
+                        <td>Accesos denegados</td>
+                        <td>Siempre</td>
+                    </tr>
+                </table>
+
+                <h3>Log Sinks - Destinos</h3>
+                <table>
+                    <tr>
+                        <th>Destino</th>
+                        <th>Caso de uso</th>
+                    </tr>
+                    <tr>
+                        <td>BigQuery</td>
+                        <td>Analizar logs con SQL</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Storage</td>
+                        <td>Archivo largo plazo (7 anos, regulacion)</td>
+                    </tr>
+                    <tr>
+                        <td>Pub/Sub</td>
+                        <td>Procesar en tiempo real</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>4. Herramientas de Diagnostico</h2>
+                <table>
+                    <tr>
+                        <th>Herramienta</th>
+                        <th>Que hace</th>
+                        <th>Palabra clave</th>
+                    </tr>
+                    <tr>
+                        <td>Cloud Trace</td>
+                        <td>Rastrea requests entre servicios</td>
+                        <td>"latencia", "tracing", "microservicios"</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Profiler</td>
+                        <td>Analiza que codigo consume CPU/memoria</td>
+                        <td>"funciones", "codigo", "CPU del codigo"</td>
+                    </tr>
+                    <tr>
+                        <td>Error Reporting</td>
+                        <td>Agrupa errores por tipo y frecuencia</td>
+                        <td>"errores agrupados", "priorizar errores"</td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>Analogia:</strong>
+                    <ul>
+                        <li><strong>Trace</strong> = GPS que rastrea el viaje de una request</li>
+                        <li><strong>Profiler</strong> = Mecanico que abre el motor y ve que pieza consume mas</li>
+                    </ul>
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Latencia entre servicios" = <strong>Cloud Trace</strong></li>
+                        <li>"Que funcion/codigo consume CPU" = <strong>Cloud Profiler</strong></li>
+                        <li>"Errores agrupados por tipo" = <strong>Error Reporting</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIA 5 -->
+        <section id="dia5">
+            <h1>Dia 5: IAM y Security (~20%)</h1>
+
+            <div class="card">
+                <h2>1. Formula IAM</h2>
+                <div class="diagram">
+QUIEN    +    PUEDE HACER QUE    +    EN QUE RECURSO
+(Member)  +       (Role)          +      (Resource)
+
+Ejemplo:
+user:juan@gmail.com + roles/storage.admin + bucket-produccion
+= Juan puede administrar el bucket de produccion
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. Members (Quien)</h2>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Formato</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>Google Account</td>
+                        <td>user:</td>
+                        <td>user:juan@gmail.com</td>
+                    </tr>
+                    <tr>
+                        <td>Service Account</td>
+                        <td>serviceAccount:</td>
+                        <td>serviceAccount:mi-sa@proyecto.iam.gserviceaccount.com</td>
+                    </tr>
+                    <tr>
+                        <td>Google Group</td>
+                        <td>group:</td>
+                        <td>group:devs@empresa.com</td>
+                    </tr>
+                    <tr>
+                        <td>Domain</td>
+                        <td>domain:</td>
+                        <td>domain:empresa.com (toda la org)</td>
+                    </tr>
+                    <tr>
+                        <td>allUsers</td>
+                        <td>allUsers</td>
+                        <td>Cualquier persona (publico)</td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>Best practice:</strong> Asignar roles a <strong>Groups</strong>, no a usuarios individuales.
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>3. Roles (Puede hacer que)</h2>
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Descripcion</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>Basic</td>
+                        <td>Muy amplios, evitar en produccion</td>
+                        <td>roles/owner, roles/editor, roles/viewer</td>
+                    </tr>
+                    <tr>
+                        <td>Predefined</td>
+                        <td>Especificos por servicio - RECOMENDADO</td>
+                        <td>roles/compute.instanceAdmin</td>
+                    </tr>
+                    <tr>
+                        <td>Custom</td>
+                        <td>Tu defines los permisos</td>
+                        <td>projects/mi-proyecto/roles/miRol</td>
+                    </tr>
+                </table>
+
+                <h3>Roles basicos</h3>
+                <table>
+                    <tr>
+                        <th>Rol</th>
+                        <th>Permisos</th>
+                    </tr>
+                    <tr>
+                        <td>Viewer</td>
+                        <td>Solo lectura de todos los recursos</td>
+                    </tr>
+                    <tr>
+                        <td>Editor</td>
+                        <td>Lectura + escritura (NO puede gestionar IAM ni billing)</td>
+                    </tr>
+                    <tr>
+                        <td>Owner</td>
+                        <td>Todo: lectura, escritura, IAM, billing</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    Siempre preferir <strong>Predefined</strong> sobre <strong>Basic</strong> (principio de menor privilegio)
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>4. Service Accounts</h2>
+                <p>Identidades para <strong>aplicaciones y servicios</strong> (no humanos).</p>
+
+                <h3>Cuando usar</h3>
+                <table>
+                    <tr>
+                        <th>Escenario</th>
+                        <th>Service Account?</th>
+                    </tr>
+                    <tr>
+                        <td>VM que accede a Cloud Storage</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Function que escribe en Firestore</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pod de GKE que lee de Pub/Sub</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Usuario humano trabajando</td>
+                        <td><span class="badge badge-red">NO</span> (usar Google Account)</td>
+                    </tr>
+                </table>
+
+                <h3>Como autenticar Service Accounts</h3>
+                <table>
+                    <tr>
+                        <th>Metodo</th>
+                        <th>Donde</th>
+                        <th>Recomendado</th>
+                    </tr>
+                    <tr>
+                        <td>Attached SA</td>
+                        <td>Dentro de GCP (VM, Cloud Run, GKE)</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Workload Identity</td>
+                        <td>GKE</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Service Account Key (JSON)</td>
+                        <td>Fuera de GCP</td>
+                        <td><span class="badge badge-orange">Solo si necesario</span></td>
+                    </tr>
+                </table>
+
+                <div class="warning">
+                    <strong>Service Account Keys:</strong> Riesgo de seguridad si se filtra. Usar solo si es absolutamente necesario (on-premises, CI/CD externo).
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>5. Tipos de Credenciales</h2>
+                <table>
+                    <tr>
+                        <th>Escenario</th>
+                        <th>Credencial correcta</th>
+                    </tr>
+                    <tr>
+                        <td>"App movil accede a datos del usuario"</td>
+                        <td>OAuth 2.0 Client</td>
+                    </tr>
+                    <tr>
+                        <td>"VM accede a Cloud Storage"</td>
+                        <td>Service Account attached</td>
+                    </tr>
+                    <tr>
+                        <td>"API publica sin autenticacion de usuario"</td>
+                        <td>API Key</td>
+                    </tr>
+                    <tr>
+                        <td>"Servidor on-premises accede a GCP"</td>
+                        <td>Service Account Key</td>
+                    </tr>
+                    <tr>
+                        <td>"GKE pod accede a recursos"</td>
+                        <td>Workload Identity</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>6. Best Practices</h2>
+                <table>
+                    <tr>
+                        <th>Practica</th>
+                        <th>Por que</th>
+                    </tr>
+                    <tr>
+                        <td>Usar Groups, no usuarios</td>
+                        <td>Mas facil de gestionar</td>
+                    </tr>
+                    <tr>
+                        <td>Predefined sobre Basic</td>
+                        <td>Menor privilegio</td>
+                    </tr>
+                    <tr>
+                        <td>SA attached sobre Keys</td>
+                        <td>Mas seguro, sin rotacion</td>
+                    </tr>
+                    <tr>
+                        <td>Un SA por aplicacion</td>
+                        <td>Aislar permisos</td>
+                    </tr>
+                    <tr>
+                        <td>Rotar keys si las usas</td>
+                        <td>Reducir riesgo de filtracion</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>7. Comandos IAM</h2>
+                <pre><code># Ver politica IAM del proyecto
+gcloud projects get-iam-policy PROJECT_ID
+
+# Asignar rol a usuario
+gcloud projects add-iam-policy-binding PROJECT_ID \
+  --member="user:juan@gmail.com" \
+  --role="roles/compute.viewer"
+
+# Crear service account
+gcloud iam service-accounts create mi-sa \
+  --display-name="Mi Service Account"
+
+# Listar service accounts
+gcloud iam service-accounts list
+
+# Crear custom role
+gcloud iam roles create miRol \
+  --project=PROJECT_ID \
+  --permissions=compute.instances.get,compute.instances.list</code></pre>
+            </div>
+        </section>
+
+        <!-- ERRORES COMUNES Y PREGUNTAS TRAMPA -->
+        <section id="trampas">
+            <h1>Errores Comunes y Preguntas Trampa</h1>
+            <p style="text-align: center; color: #ff9800; font-size: 1.2rem;">Enfocado en: Networking, IAM y Logs - Los temas que mas confunden</p>
+
+            <!-- ==================== NETWORKING ==================== -->
+            <div class="card">
+                <h2 style="color: #2196f3;">CONCEPTOS QUE SE CONFUNDEN - Diferencias Clave</h2>
+
+                <h3>1. Deployment Manager vs Dataflow</h3>
+                <div class="warning">
+                    Ambos "despliegan" o "mueven" cosas, pero son mundos opuestos.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Que hace</th>
+                        <th>Analogia</th>
+                        <th>Palabras clave en examen</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment Manager</strong></td>
+                        <td>Infraestructura como Codigo (IaC). Crea recursos de GCP desde archivos YAML/Python</td>
+                        <td>Un plano de arquitectura. Le das el archivo y Google construye todo.</td>
+                        <td>"Automatizar creacion de recursos", "IaC", "Declarativo", "YAML template"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dataflow</strong></td>
+                        <td>Procesamiento de datos (ETL). Transforma datos en streaming o batch.</td>
+                        <td>Una fabrica de procesamiento. Toma datos, los transforma, los guarda.</td>
+                        <td>"ETL", "Apache Beam", "Stream", "Batch", "Procesar logs", "Pipeline"</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+DEPLOYMENT MANAGER:
+archivo.yaml --> "Quiero 2 VMs, 1 VPC, 1 bucket" --> GCP crea todo
+
+DATAFLOW:
+datos_entrada --> [Limpiar, Filtrar, Transformar] --> BigQuery/GCS
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Crear infraestructura automaticamente" = <strong>Deployment Manager</strong></li>
+                        <li>"Procesar/transformar datos masivos" = <strong>Dataflow</strong></li>
+                    </ul>
+                </div>
+
+                <h3>2. MIG (Managed Instance Group) - Profundizando</h3>
+
+                <div class="diagram">
+MIG = "Ejercito" de VMs IDENTICAS
+
+Necesitas primero:
+1. Instance Template (la receta)
+2. MIG (el grupo que usa la receta)
+
++-------------------+
+| Instance Template |  <-- Define: tipo maquina, disco, imagen, startup script
++-------------------+
+         |
+         v
++-------------------+
+|        MIG        |  <-- Crea N copias de esa receta
++-------------------+
+    |    |    |
+   VM1  VM2  VM3  (identicas)
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Caracteristica MIG</th>
+                        <th>Que hace</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Self-healing</strong></td>
+                        <td>Si una VM falla, la borra y crea una nueva</td>
+                        <td>VM2 muere → MIG crea VM4 automaticamente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Autoscaling</strong></td>
+                        <td>Anade/quita VMs segun demanda</td>
+                        <td>Mucho trafico → MIG crea mas VMs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rolling updates</strong></td>
+                        <td>Actualiza VMs una por una sin downtime</td>
+                        <td>Nueva version → actualiza VM1, luego VM2, luego VM3</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Load balancing</strong></td>
+                        <td>Integra con Load Balancer para distribuir trafico</td>
+                        <td>LB envia requests a las VMs del MIG</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    "Alta disponibilidad" + "VMs identicas" + "autoescalado" = <strong>MIG</strong>
+                </div>
+
+                <h3>3. Pod vs Nodo (Kubernetes) - La Diferencia Fundamental</h3>
+
+                <div class="diagram">
+Piensalo como un ALMACEN:
+
++----------------------------------------------------------+
+|                         NODO                              |
+|                   (La maquina/VM)                         |
+|                   Es el "hardware"                        |
+|                                                          |
+|   +----------+  +----------+  +----------+               |
+|   |   POD    |  |   POD    |  |   POD    |               |
+|   | (mi-app) |  | (mi-api) |  | (redis)  |               |
+|   +----------+  +----------+  +----------+               |
+|   Contenedor    Contenedor    Contenedor                 |
+|   Es el "software"                                       |
+|                                                          |
++----------------------------------------------------------+
+
+NODO = Anfitrion (host) - la maquina con CPU/RAM
+POD  = Huesped - tu aplicacion corriendo
+
+Un Nodo puede tener MUCHOS Pods
+Un Pod vive en UN solo Nodo a la vez
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Que es</th>
+                        <th>Si falla...</th>
+                        <th>Quien lo gestiona</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Nodo</strong></td>
+                        <td>VM de Compute Engine que corre dentro del cluster</td>
+                        <td>Todos los Pods en ese nodo mueren. K8s los recrea en otro nodo.</td>
+                        <td>GKE (en Standard puedes configurar, en Autopilot Google lo hace)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pod</strong></td>
+                        <td>Unidad minima. Contiene tu contenedor(es)</td>
+                        <td>K8s (via ReplicaSet) crea un nuevo Pod en algun nodo disponible</td>
+                        <td>Tu, via Deployments/kubectl</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Agregar capacidad al cluster" = agregar <strong>Nodos</strong></li>
+                        <li>"Escalar mi aplicacion" = agregar <strong>Pods</strong> (replicas)</li>
+                        <li><code>gcloud container clusters resize</code> = cambiar numero de <strong>Nodos</strong></li>
+                        <li><code>kubectl scale deployment</code> = cambiar numero de <strong>Pods</strong></li>
+                    </ul>
+                </div>
+
+                <h3>4. ACL vs IAM en Cloud Storage</h3>
+
+                <div class="warning">
+                    Aqui Google pone muchas trampas sobre permisos.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Metodo</th>
+                        <th>Granularidad</th>
+                        <th>Recomendacion</th>
+                        <th>Cuando usar</th>
+                    </tr>
+                    <tr>
+                        <td><strong>IAM</strong></td>
+                        <td>A nivel de BUCKET completo</td>
+                        <td><span class="badge badge-green">Recomendado</span></td>
+                        <td>"Gestion simplificada", "Uniform bucket-level access"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ACL</strong></td>
+                        <td>A nivel de OBJETO individual</td>
+                        <td><span class="badge badge-orange">Solo si necesario</span></td>
+                        <td>"Acceso a UN archivo especifico", "Fine-grained"</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+IAM (Uniform - Recomendado):
+Usuario A --> roles/storage.objectViewer en bucket-fotos
+           --> Puede ver TODOS los objetos del bucket
+
+ACL (Fine-grained):
+Usuario A --> READ en foto1.jpg
+           --> Solo puede ver foto1.jpg, no foto2.jpg ni foto3.jpg
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Acceso a un solo objeto especifico" = <strong>ACL</strong></li>
+                        <li>"Gestion simplificada" / "todo el bucket" = <strong>IAM</strong></li>
+                        <li>"Uniform bucket-level access" = <strong>IAM</strong> (deshabilita ACLs)</li>
+                    </ul>
+                </div>
+
+                <h3>5. Dataproc vs Dataflow</h3>
+
+                <div class="warning">
+                    Ambos procesan datos, pero usan tecnologias diferentes.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Tecnologia</th>
+                        <th>Mejor para</th>
+                        <th>Palabras clave</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Dataproc</strong></td>
+                        <td>Apache Spark / Hadoop</td>
+                        <td>Migrar jobs existentes de Spark/Hadoop, ML con Spark</td>
+                        <td>"Spark", "Hadoop", "migrar cluster existente", "HDFS"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dataflow</strong></td>
+                        <td>Apache Beam</td>
+                        <td>Pipelines nuevos, streaming en tiempo real</td>
+                        <td>"Apache Beam", "streaming", "tiempo real", "ETL nuevo"</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Migrar jobs de Spark existentes" = <strong>Dataproc</strong></li>
+                        <li>"Nuevo pipeline de datos / streaming" = <strong>Dataflow</strong></li>
+                    </ul>
+                </div>
+
+                <h3>6. Cloud SQL vs Cloud Spanner vs BigQuery</h3>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Tipo</th>
+                        <th>Escala</th>
+                        <th>Mejor para</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud SQL</strong></td>
+                        <td>Relacional (MySQL, PostgreSQL, SQL Server)</td>
+                        <td>Regional, hasta ~64TB</td>
+                        <td>Apps web tradicionales, migracion de BD existentes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud Spanner</strong></td>
+                        <td>Relacional distribuido</td>
+                        <td>Global, petabytes</td>
+                        <td>Banca, apps globales que necesitan consistencia fuerte</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BigQuery</strong></td>
+                        <td>Data Warehouse (analitico)</td>
+                        <td>Petabytes</td>
+                        <td>Analisis, reportes, dashboards (NO para app transaccional)</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"App web con MySQL" = <strong>Cloud SQL</strong></li>
+                        <li>"Escala global + consistencia fuerte" = <strong>Cloud Spanner</strong></li>
+                        <li>"Analisis de datos / reportes" = <strong>BigQuery</strong></li>
+                        <li>"Actualizar datos continuamente desde app" = <strong>NO BigQuery</strong> (es lento para updates)</li>
+                    </ul>
+                </div>
+
+                <h3>Resumen Visual - Que Usar Cuando</h3>
+
+                <div class="diagram">
+CREAR INFRAESTRUCTURA:
+  Automatizar con codigo    --> Deployment Manager
+  Manual / Consola          --> Console o gcloud
+
+PROCESAR DATOS:
+  Jobs Spark/Hadoop existentes --> Dataproc
+  Pipeline nuevo / Streaming   --> Dataflow
+
+ALMACENAR DATOS:
+  Archivos/objetos          --> Cloud Storage
+  SQL tradicional           --> Cloud SQL
+  SQL global                --> Cloud Spanner
+  Analisis/reportes         --> BigQuery
+  NoSQL documentos          --> Firestore
+  NoSQL alto volumen        --> Bigtable
+
+ESCALAR VMs:
+  VMs identicas             --> MIG (Managed Instance Group)
+  Contenedores              --> GKE o Cloud Run
+
+KUBERNETES:
+  Capacidad del cluster     --> Nodos (gcloud)
+  Replicas de tu app        --> Pods (kubectl)
+
+PERMISOS EN STORAGE:
+  Todo el bucket            --> IAM
+  Un objeto especifico      --> ACL
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>NETWORKING - Errores Comunes</h2>
+
+                <h3>ERROR #1: Confundir Load Balancers</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Necesitas balancear trafico HTTP con routing por URL path..."
+                    <br>Muchos eligen "Network Load Balancer" porque suena mas "completo". <strong>INCORRECTO.</strong>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Capa OSI</th>
+                        <th>Protocolos</th>
+                        <th>Routing por URL</th>
+                        <th>Palabras clave en el examen</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Application LB</strong></td>
+                        <td>Capa 7</td>
+                        <td>HTTP/HTTPS</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                        <td>"URL path", "HTTP", "HTTPS", "contenido", "host-based", "path-based"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Network LB</strong></td>
+                        <td>Capa 4</td>
+                        <td>TCP/UDP</td>
+                        <td><span class="badge badge-red">NO</span></td>
+                        <td>"TCP", "UDP", "bajo latencia", "millones de conexiones", "gaming"</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+REGLA DE ORO:
+
+Si la pregunta menciona:
+- "HTTP/HTTPS"           --> Application LB (L7)
+- "URL", "path", "host"  --> Application LB (L7)
+- "SSL termination"      --> Application LB (L7)
+
+- "TCP/UDP"              --> Network LB (L4)
+- "bajo latencia"        --> Network LB (L4) Passthrough
+- "preservar IP cliente" --> Network LB (L4) Passthrough
+                </div>
+
+                <h3>ERROR #2: Interno vs Externo</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Tienes microservicios que se comunican ENTRE ELLOS..."
+                    <br>Muchos eligen External LB. <strong>INCORRECTO.</strong> Si es comunicacion interna = Internal LB.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Trafico desde</th>
+                        <th>Caso de uso</th>
+                    </tr>
+                    <tr>
+                        <td><strong>External</strong></td>
+                        <td>Internet (usuarios)</td>
+                        <td>Web publica, API publica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Internal</strong></td>
+                        <td>Dentro de GCP (VMs, GKE)</td>
+                        <td>Microservicios, backend, APIs internas</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"usuarios acceden desde internet" = <strong>External</strong></li>
+                        <li>"servicios se comunican entre si" = <strong>Internal</strong></li>
+                        <li>"frontend habla con backend" (ambos en GCP) = <strong>Internal</strong></li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #3: Shared VPC vs VPC Peering</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Multiples proyectos necesitan compartir una red centralizada con control de IAM..."
+                    <br>Muchos eligen VPC Peering. <strong>INCORRECTO.</strong>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Caracteristica</th>
+                        <th>Shared VPC</th>
+                        <th>VPC Peering</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Relacion</strong></td>
+                        <td>Jerarquica (Host -> Service Projects)</td>
+                        <td>Par a par (VPC <-> VPC)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Misma organizacion?</strong></td>
+                        <td>SI, obligatorio</td>
+                        <td>NO necesario (puede ser otra org)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Control centralizado</strong></td>
+                        <td><span class="badge badge-green">SI</span> - el Host controla</td>
+                        <td><span class="badge badge-red">NO</span> - cada VPC independiente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subnets compartidas</strong></td>
+                        <td>SI - proyectos usan subnets del Host</td>
+                        <td>NO - cada VPC tiene sus propias</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transitivo?</strong></td>
+                        <td>N/A</td>
+                        <td><span class="badge badge-red">NO</span> - A<->B y B<->C no implica A<->C</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+SHARED VPC:
++------------------+
+|   Host Project   |  <-- Controla la VPC, subnets, firewall
+|   (VPC central)  |
++--------+---------+
+         |
+   +-----+-----+
+   |           |
++--+--+     +--+--+
+|Svc 1|     |Svc 2|   <-- Service Projects usan las subnets
++-----+     +-----+
+
+
+VPC PEERING:
++-------+          +-------+
+| VPC A | <------> | VPC B |   <-- Conexion directa, cada uno controla lo suyo
++-------+          +-------+
+                       X
+                   +-------+
+                   | VPC C |   <-- NO puede hablar con A (no transitivo)
+                   +-------+
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Centralizar administracion de red" = <strong>Shared VPC</strong></li>
+                        <li>"Multiples proyectos, una red, control IAM" = <strong>Shared VPC</strong></li>
+                        <li>"Conectar con otra organizacion" = <strong>VPC Peering</strong></li>
+                        <li>"Conexion simple entre 2 VPCs" = <strong>VPC Peering</strong></li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #4: Cloud NAT vs Cloud VPN vs Interconnect</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "VMs privadas (sin IP publica) necesitan descargar actualizaciones de internet..."
+                    <br>Muchos eligen Cloud VPN. <strong>INCORRECTO.</strong> VPN es para conectar con on-premises.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Para que sirve</th>
+                        <th>Palabras clave</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud NAT</strong></td>
+                        <td>VMs privadas SALEN a internet (sin exponer IP)</td>
+                        <td>"sin IP publica", "descargar", "salir a internet", "actualizaciones"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud VPN</strong></td>
+                        <td>Conectar GCP con on-premises via INTERNET (encriptado)</td>
+                        <td>"on-premises", "datacenter", "tunel", "IPsec", "encriptado"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dedicated Interconnect</strong></td>
+                        <td>Conexion FISICA directa con on-premises</td>
+                        <td>"conexion dedicada", "10Gbps+", "baja latencia", "alto ancho de banda"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Partner Interconnect</strong></td>
+                        <td>Conexion via proveedor (no llegas a Google directamente)</td>
+                        <td>"proveedor de servicios", "no tenemos presencia en colocation"</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+CLOUD NAT:
+VM privada --> Cloud NAT --> Internet
+(sin IP publica)           (descarga actualizaciones, APIs externas)
+
+
+CLOUD VPN:
+GCP VPC <--[tunel IPsec por internet]--> On-premises datacenter
+
+
+DEDICATED INTERCONNECT:
+GCP VPC <--[cable fisico directo]--> On-premises datacenter
+                </div>
+
+                <h3>ERROR #5: Firewall Rules - Priority y Direction</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Tienes una regla allow en priority 1000 y una deny en priority 900..."
+                    <br>Muchos piensan que allow gana. <strong>INCORRECTO.</strong> El numero MAS BAJO tiene prioridad.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Valor</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Priority</strong></td>
+                        <td>0 - 65535</td>
+                        <td>MENOR numero = MAS prioridad (0 es maximo)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Direction: Ingress</strong></td>
+                        <td>-</td>
+                        <td>Trafico que ENTRA a la VM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Direction: Egress</strong></td>
+                        <td>-</td>
+                        <td>Trafico que SALE de la VM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Implied rules</strong></td>
+                        <td>Priority 65535</td>
+                        <td>Deny all ingress, Allow all egress (por defecto)</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+EJEMPLO:
+Regla A: ALLOW SSH, priority 1000
+Regla B: DENY SSH,  priority 900
+
+Resultado: SSH esta DENEGADO (900 < 1000, menor = mas prioridad)
+
+
+REGLAS IMPLICITAS (siempre existen, priority 65535):
+- Deny all ingress (bloquea todo lo que entra)
+- Allow all egress (permite todo lo que sale)
+
+Por eso debes crear reglas ALLOW para permitir trafico de entrada.
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>Priority 100 gana sobre Priority 1000</li>
+                        <li>Por defecto: todo ingress bloqueado, todo egress permitido</li>
+                        <li>"Permitir SSH" = regla Ingress Allow puerto 22</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ==================== IAM ==================== -->
+            <div class="card">
+                <h2>IAM - Errores Comunes</h2>
+
+                <h3>ERROR #1: Service Account Key vs Attached SA vs Workload Identity</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Una VM necesita acceder a Cloud Storage..."
+                    <br>Muchos eligen crear una Service Account Key. <strong>INCORRECTO.</strong> Dentro de GCP usas Attached SA.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Metodo</th>
+                        <th>Donde se usa</th>
+                        <th>Seguridad</th>
+                        <th>Palabras clave</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Attached SA</strong></td>
+                        <td>VM, Cloud Run, App Engine (DENTRO de GCP)</td>
+                        <td><span class="badge badge-green">Alta</span> - sin keys</td>
+                        <td>"VM accede a...", "Cloud Run necesita...", "dentro de GCP"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Workload Identity</strong></td>
+                        <td>GKE Pods</td>
+                        <td><span class="badge badge-green">Alta</span> - sin keys</td>
+                        <td>"Pod de GKE", "Kubernetes", "contenedor en GKE"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SA Key (JSON)</strong></td>
+                        <td>FUERA de GCP (on-prem, otro cloud)</td>
+                        <td><span class="badge badge-orange">Riesgo</span> - puede filtrarse</td>
+                        <td>"on-premises", "servidor externo", "CI/CD externo", "Jenkins"</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+REGLA DE ORO:
+
+Donde corre tu aplicacion?
+
+DENTRO de GCP:
+  - VM, Cloud Run, App Engine --> Attached Service Account
+  - GKE Pod                   --> Workload Identity
+
+FUERA de GCP:
+  - Servidor on-premises      --> Service Account Key (JSON)
+  - GitHub Actions            --> Workload Identity Federation (mejor) o SA Key
+  - Otro cloud (AWS, Azure)   --> Workload Identity Federation
+                </div>
+
+                <div class="exam-tip">
+                    <strong>Siempre prefiere (en este orden):</strong>
+                    <ol>
+                        <li>Attached SA (si esta dentro de GCP)</li>
+                        <li>Workload Identity (si es GKE)</li>
+                        <li>Workload Identity Federation (si viene de otro proveedor)</li>
+                        <li>SA Key (ultimo recurso, solo si no hay alternativa)</li>
+                    </ol>
+                </div>
+
+                <h3>ERROR #2: Roles Basicos vs Predefinidos</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Un desarrollador necesita ver y editar VMs pero no debe poder eliminar proyectos..."
+                    <br>Muchos eligen "Editor". <strong>INCORRECTO.</strong> Editor es demasiado amplio.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Rol</th>
+                        <th>Permisos</th>
+                        <th>Problema</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Viewer</strong> (basico)</td>
+                        <td>Ver TODO</td>
+                        <td>Puede ver secretos, datos sensibles de TODOS los servicios</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Editor</strong> (basico)</td>
+                        <td>Ver + Editar TODO</td>
+                        <td>Puede modificar CUALQUIER recurso excepto IAM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Owner</strong> (basico)</td>
+                        <td>TODO incluyendo IAM y billing</td>
+                        <td>Control total, muy peligroso</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+PREGUNTA TIPICA:
+"El desarrollador solo necesita administrar VMs"
+
+MAL:  roles/editor           (puede tocar Storage, BigQuery, todo!)
+BIEN: roles/compute.admin    (solo Compute Engine)
+
+PREGUNTA TIPICA:
+"Solo necesita ver logs"
+
+MAL:  roles/viewer           (puede ver TODO el proyecto)
+BIEN: roles/logging.viewer   (solo puede ver logs)
+                </div>
+
+                <div class="exam-tip">
+                    <strong>Principio de Menor Privilegio:</strong>
+                    <ul>
+                        <li>Siempre usar rol PREDEFINIDO mas especifico posible</li>
+                        <li>Si la pregunta menciona "menor privilegio" o "mas seguro" = NO uses roles basicos</li>
+                        <li>Roles basicos (Owner/Editor/Viewer) = casi siempre respuesta INCORRECTA</li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #3: Herencia de Permisos</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Un usuario tiene Editor en la Organizacion. Quieres quitarle acceso a un proyecto especifico..."
+                    <br>Muchos piensan que pueden "quitar" el permiso en ese proyecto. <strong>INCORRECTO.</strong>
+                </div>
+
+                <div class="diagram">
+Organizacion (Editor aqui)
+    |
+    +--> Se hereda a TODOS los folders
+            |
+            +--> Se hereda a TODOS los proyectos
+                    |
+                    +--> Se hereda a TODOS los recursos
+
+NO PUEDES quitar permisos heredados, solo AGREGAR mas.
+
+SOLUCION: Quitar el rol de la Organizacion y asignarlo
+          solo donde realmente lo necesita.
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>Permisos se heredan hacia ABAJO (Org -> Folder -> Project -> Resource)</li>
+                        <li>NO puedes negar/quitar un permiso heredado</li>
+                        <li>Solo puedes AGREGAR permisos en niveles inferiores</li>
+                        <li>"Quitar acceso a un proyecto" = quitar de nivel superior y reasignar</li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #4: allUsers vs allAuthenticatedUsers</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Quieres que solo usuarios con cuenta Google accedan..."
+                    <br>Muchos eligen allUsers. <strong>INCORRECTO.</strong>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Member</th>
+                        <th>Quienes son</th>
+                        <th>Caso de uso</th>
+                    </tr>
+                    <tr>
+                        <td><strong>allUsers</strong></td>
+                        <td>CUALQUIER persona en internet (anonimo)</td>
+                        <td>Sitio web publico, archivos publicos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>allAuthenticatedUsers</strong></td>
+                        <td>Cualquiera con cuenta Google (Gmail, Workspace)</td>
+                        <td>Recurso semi-publico, requiere login</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Publico en internet" / "anonimo" = <strong>allUsers</strong></li>
+                        <li>"Cualquier usuario autenticado" / "con cuenta Google" = <strong>allAuthenticatedUsers</strong></li>
+                        <li>Ambos son PELIGROSOS en produccion, usarlos con cuidado</li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #5: Asignar permisos a Groups vs Users</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "10 desarrolladores necesitan el mismo acceso. Cual es la mejor practica?"
+                    <br>Muchos asignan el rol a cada usuario individualmente. <strong>INCORRECTO.</strong>
+                </div>
+
+                <div class="diagram">
+MAL (dificil de mantener):
+user:dev1@empresa.com --> roles/compute.admin
+user:dev2@empresa.com --> roles/compute.admin
+user:dev3@empresa.com --> roles/compute.admin
+... (10 veces)
+
+BIEN (facil de mantener):
+1. Crear Google Group: developers@empresa.com
+2. Agregar los 10 usuarios al grupo
+3. Asignar UNA vez: group:developers@empresa.com --> roles/compute.admin
+
+Cuando alguien se va: lo quitas del grupo (no de IAM)
+Cuando alguien llega: lo agregas al grupo (no a IAM)
+                </div>
+
+                <div class="exam-tip">
+                    <strong>Best practice:</strong> Siempre asignar roles a <strong>Groups</strong>, no a usuarios individuales.
+                </div>
+            </div>
+
+            <!-- ==================== LOGS ==================== -->
+            <div class="card">
+                <h2>LOGS - Errores Comunes</h2>
+
+                <h3>ERROR #1: Confundir tipos de Audit Logs</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Necesitas saber quien LEYO datos de BigQuery..."
+                    <br>Muchos buscan en Admin Activity logs. <strong>INCORRECTO.</strong> Leer datos = Data Access logs.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tipo de Log</th>
+                        <th>Que registra</th>
+                        <th>Habilitado por defecto</th>
+                        <th>Ejemplos</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Admin Activity</strong></td>
+                        <td>Acciones que MODIFICAN recursos</td>
+                        <td><span class="badge badge-green">SI, siempre</span></td>
+                        <td>Crear VM, eliminar bucket, cambiar firewall</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Access</strong></td>
+                        <td>Acciones que LEEN o ESCRIBEN datos</td>
+                        <td><span class="badge badge-red">NO</span> (debes habilitarlo)</td>
+                        <td>Leer archivo de GCS, query en BigQuery, leer secreto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>System Event</strong></td>
+                        <td>Acciones automaticas de Google</td>
+                        <td><span class="badge badge-green">SI, siempre</span></td>
+                        <td>Migracion de VM, mantenimiento automatico</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Policy Denied</strong></td>
+                        <td>Accesos DENEGADOS por IAM/VPC SC</td>
+                        <td><span class="badge badge-green">SI, siempre</span></td>
+                        <td>Usuario intento acceder sin permisos</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+PREGUNTA: "Quien creo esta VM?"
+RESPUESTA: Admin Activity logs (crear = modificar recurso)
+
+PREGUNTA: "Quien leyo este archivo de Cloud Storage?"
+RESPUESTA: Data Access logs (IMPORTANTE: debes habilitarlo primero!)
+
+PREGUNTA: "Quien intento acceder y fue denegado?"
+RESPUESTA: Policy Denied logs
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li><strong>Admin Activity:</strong> CREAR, ELIMINAR, MODIFICAR recursos (siempre activo)</li>
+                        <li><strong>Data Access:</strong> LEER, ESCRIBIR datos (debes activarlo, genera muchos logs)</li>
+                        <li>Si preguntan "quien leyo datos" y no esta habilitado Data Access = no hay registro</li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #2: Retencion de Logs</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Necesitas guardar logs por 7 anos para cumplimiento..."
+                    <br>Muchos piensan que Cloud Logging los guarda automaticamente. <strong>INCORRECTO.</strong>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tipo de Log</th>
+                        <th>Retencion por defecto</th>
+                        <th>Retencion maxima</th>
+                    </tr>
+                    <tr>
+                        <td>Admin Activity</td>
+                        <td>400 dias</td>
+                        <td>400 dias (no modificable)</td>
+                    </tr>
+                    <tr>
+                        <td>Data Access</td>
+                        <td>30 dias</td>
+                        <td>30 dias (no modificable)</td>
+                    </tr>
+                    <tr>
+                        <td>Otros logs</td>
+                        <td>30 dias</td>
+                        <td>Configurable con buckets custom</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+PROBLEMA: Necesitas logs por 7 anos
+
+SOLUCION: Crear un Log Sink que exporte a Cloud Storage
+
+Log Router --> Sink --> Cloud Storage Bucket
+                            |
+                            +--> Lifecycle policy: Archive class
+                            +--> Retencion: 7 anos
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>Para retencion larga (anos) = <strong>exportar a Cloud Storage</strong></li>
+                        <li>Para analisis con SQL = <strong>exportar a BigQuery</strong></li>
+                        <li>Para procesar en tiempo real = <strong>exportar a Pub/Sub</strong></li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #3: Log Sinks y Filtros</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Solo quieres exportar logs de errores de una aplicacion especifica..."
+                    <br>Muchos crean el sink sin filtro y exportan TODO. <strong>INCORRECTO.</strong>
+                </div>
+
+                <div class="diagram">
+ESTRUCTURA DE UN LOG SINK:
+
++------------------+     +------------------+     +------------------+
+|   Log Router     | --> |   Sink + Filtro  | --> |    Destino       |
+|  (todos los logs)|     | (solo lo que     |     | (GCS, BigQuery,  |
+|                  |     |  coincide)       |     |  Pub/Sub)        |
++------------------+     +------------------+     +------------------+
+
+FILTRO EJEMPLO:
+resource.type="gce_instance"
+severity>=ERROR
+logName="projects/mi-proyecto/logs/mi-app"
+
+Solo exporta: logs de VMs, severidad ERROR o mayor, de "mi-app"
+                </div>
+
+                <h3>ERROR #4: Cloud Logging vs Cloud Monitoring</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Necesitas crear una alerta cuando el CPU supere 80%..."
+                    <br>Muchos buscan en Cloud Logging. <strong>INCORRECTO.</strong> Metricas = Cloud Monitoring.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Que contiene</th>
+                        <th>Ejemplos</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud Logging</strong></td>
+                        <td>TEXTO: eventos, errores, mensajes</td>
+                        <td>"Error connecting to database", "User login failed"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloud Monitoring</strong></td>
+                        <td>NUMEROS: metricas, mediciones</td>
+                        <td>CPU: 85%, Memory: 2.4GB, Requests: 1500/min</td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+REGLA SIMPLE:
+
+"alertar cuando CPU > 80%"           --> Cloud Monitoring (metrica numerica)
+"alertar cuando aparezca 'ERROR'"    --> Cloud Logging (texto en log)
+"ver historial de errores"           --> Cloud Logging
+"ver grafico de uso de memoria"      --> Cloud Monitoring
+"crear dashboard"                    --> Cloud Monitoring
+                </div>
+
+                <h3>ERROR #5: Metricas de VM - Ops Agent</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Necesitas monitorear el uso de MEMORIA de una VM..."
+                    <br>Muchos piensan que viene por defecto. <strong>INCORRECTO.</strong> Memoria requiere Ops Agent.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Metrica</th>
+                        <th>Sin Ops Agent</th>
+                        <th>Con Ops Agent</th>
+                    </tr>
+                    <tr>
+                        <td>CPU utilization</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Disk I/O</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td>Network traffic</td>
+                        <td><span class="badge badge-green">SI</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Memory utilization</strong></td>
+                        <td><span class="badge badge-red">NO</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Disk usage (%)</strong></td>
+                        <td><span class="badge badge-red">NO</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Logs de aplicacion</strong></td>
+                        <td><span class="badge badge-red">NO</span></td>
+                        <td><span class="badge badge-green">SI</span></td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Monitorear memoria de VM" = <strong>Instalar Ops Agent</strong></li>
+                        <li>"Ver logs de aplicacion custom" = <strong>Instalar Ops Agent</strong></li>
+                        <li>CPU, Disk I/O, Network = disponibles SIN agente</li>
+                    </ul>
+                </div>
+
+                <h3>ERROR #6: Log-based Metrics</h3>
+
+                <div class="warning">
+                    <strong>La pregunta trampa:</strong> "Quieres crear una alerta cuando aparezcan mas de 10 errores 'OutOfMemory' en 5 minutos..."
+                    <br>Esto combina Logging + Monitoring.
+                </div>
+
+                <div class="diagram">
+SOLUCION: Log-based Metric
+
+1. En Cloud Logging, creas una "Log-based Metric":
+   - Filtro: textPayload:"OutOfMemory"
+   - Tipo: Counter (cuenta ocurrencias)
+
+2. En Cloud Monitoring, creas una alerta:
+   - Metrica: tu log-based metric
+   - Condicion: > 10 en 5 minutos
+   - Notificacion: email, Slack, etc.
+
+Logs (texto) --> Log-based Metric --> Monitoring (alerta)
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Contar errores especificos y alertar" = <strong>Log-based Metric + Alerta en Monitoring</strong></li>
+                        <li>Log-based metric convierte texto de logs en numeros para Monitoring</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ==================== ERRORES DEL SIMULACRO ==================== -->
+            <div class="card" style="border: 2px solid #f44336;">
+                <h2 style="color: #f44336;">ERRORES DE TU ULTIMO SIMULACRO - Memoriza Esto</h2>
+
+                <h3>1. gcloud vs kubectl - LA REGLA DE ORO</h3>
+                <div class="warning">
+                    <strong>Fallaste en preguntas 7 y 33:</strong> Confundiste cuando usar cada comando.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Comando</th>
+                        <th>Para que?</th>
+                        <th>Palabras clave</th>
+                        <th>Ejemplos</th>
+                    </tr>
+                    <tr>
+                        <td><strong>gcloud</strong></td>
+                        <td>INFRAESTRUCTURA (el "hardware" virtual)</td>
+                        <td>"nodos", "cluster", "resize", "crear cluster"</td>
+                        <td>
+                            <code>gcloud container clusters resize</code><br>
+                            <code>gcloud container clusters create</code><br>
+                            <code>gcloud compute instances create</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>kubectl</strong></td>
+                        <td>LO QUE VIVE DENTRO del cluster (el "software")</td>
+                        <td>"pods", "deployments", "services", "namespaces"</td>
+                        <td>
+                            <code>kubectl get pods</code><br>
+                            <code>kubectl get pods --all-namespaces</code><br>
+                            <code>kubectl apply -f deployment.yaml</code>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+PREGUNTA: "Agregar un NODO al cluster"
+RESPUESTA: gcloud container clusters resize (nodo = infraestructura)
+
+PREGUNTA: "Ver PODS de todos los namespaces"
+RESPUESTA: kubectl get pods --all-namespaces (pods = software dentro del cluster)
+
+PREGUNTA: "Habilitar autoescalado del CLUSTER"
+RESPUESTA: gcloud container clusters update --enable-autoscaling
+
+NUNCA USES:
+- kubectl para gestionar nodos
+- Editar el MIG directamente (GKE debe controlarlo)
+                </div>
+
+                <h3>2. Cloud Storage - LA TRAMPA DEL TIEMPO MINIMO</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 5:</strong> No consideraste el tiempo minimo de almacenamiento.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Clase</th>
+                        <th>Tiempo MINIMO</th>
+                        <th>Si guardas menos...</th>
+                        <th>Ejemplo trampa</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Standard</strong></td>
+                        <td>Ninguno</td>
+                        <td>Sin penalizacion</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nearline</strong></td>
+                        <td>30 dias</td>
+                        <td>Pagas 30 dias aunque borres antes</td>
+                        <td>"Guardar 1 semana" = Nearline es MAS caro</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Coldline</strong></td>
+                        <td>90 dias</td>
+                        <td>Pagas 90 dias aunque borres antes</td>
+                        <td>"Guardar 1 semana" = Coldline es MAS caro</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Archive</strong></td>
+                        <td>365 dias</td>
+                        <td>Pagas 365 dias aunque borres antes</td>
+                        <td></td>
+                    </tr>
+                </table>
+
+                <div class="diagram">
+PREGUNTA: "Guardar 2TB por UNA SEMANA, muy poco probable acceder"
+
+TU PENSASTE: "poco acceso" = Coldline/Nearline
+CORRECTO: Standard (Regional) porque 1 semana < 30 dias
+
+LOGICA:
+- Coldline: tiempo minimo 90 dias. Pagas 90 dias por 7 dias de uso = CARO
+- Nearline: tiempo minimo 30 dias. Pagas 30 dias por 7 dias de uso = CARO
+- Regional: sin tiempo minimo. Pagas solo 7 dias = MAS BARATO
+
+REGLA: Si el tiempo de almacenamiento < tiempo minimo de la clase,
+       usar una clase "superior" (Standard) es MAS BARATO.
+                </div>
+
+                <div class="exam-tip">
+                    <ul>
+                        <li>"Guardar por 1 semana" = <strong>Standard (Regional)</strong></li>
+                        <li>"Guardar por 1 mes" = <strong>Nearline</strong> (justo 30 dias)</li>
+                        <li>"Guardar por 3+ meses" = <strong>Coldline</strong></li>
+                        <li>"Guardar por 1+ ano" = <strong>Archive</strong></li>
+                    </ul>
+                </div>
+
+                <h3>3. IAM - Privilegio MINIMO (Roles Legacy)</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 8:</strong> Elegiste un rol demasiado amplio.
+                </div>
+
+                <div class="diagram">
+PREGUNTA: "Permitir ESCRITURA de objetos en un bucket"
+
+roles/storage.objectAdmin   = Leer + Escribir + BORRAR objetos + ACLs
+roles/editor                = TODO el proyecto (demasiado!)
+roles/storage.legacyBucketWriter = Solo escribir en ESE bucket
+
+CORRECTO: roles/storage.legacyBucketWriter (minimo privilegio)
+
+REGLA: Si la pregunta pide UNA accion especifica,
+       busca el rol mas ESPECIFICO, no el mas "completo".
+                </div>
+
+                <h3>4. GKE - Autoescalado del Cluster</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 4:</strong> Pensaste en gestionar el MIG directamente.
+                </div>
+
+                <div class="diagram">
+PREGUNTA: "Crear cluster que ajuste automaticamente nodos"
+
+INCORRECTO:
+- Editar el MIG del cluster (GKE debe controlarlo, no tu)
+- Crear VMs manualmente y agregarlas
+- Usar Compute Engine directamente
+
+CORRECTO:
+- Crear cluster Y habilitar autoscaling EN GKE
+- gcloud container clusters create mi-cluster --enable-autoscaling
+- O en consola: GKE > Edit Cluster > Enable Cluster Autoscaler
+
+NUNCA gestiones los nodos de GKE a traves del MIG directamente.
+GKE necesita control total para no corromper el estado del cluster.
+                </div>
+
+                <h3>5. Deployments en Kubernetes - NO son codigo</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 15:</strong> Confundiste que es un Deployment.
+                </div>
+
+                <div class="diagram">
+PREGUNTA: "Que pasa si un Deployment encuentra error grave?"
+
+TU PENSASTE: GKE reinicia el Deployment
+CORRECTO: Los Deployments NO "corren" ni "encuentran errores"
+
+Un Deployment es CONFIGURACION, no codigo ejecutandose.
+- Deployment: "Yo quiero 3 pods de mi-app:v1"
+- ReplicaSet: Mantiene esos 3 pods vivos
+- Pod: AQUI es donde corre el codigo y pueden haber errores
+
+Si un POD falla:
+1. El ReplicaSet detecta que hay menos pods de los deseados
+2. Crea un nuevo Pod para reemplazarlo
+3. El Deployment no "hace" nada, solo define el estado deseado
+                </div>
+
+                <h3>6. Error 403 = API no habilitada</h3>
+                <div class="warning">
+                    <strong>Pregunta 43:</strong> Error 403 Access Not Configured
+                </div>
+
+                <div class="diagram">
+ERROR: "HTTPError 403: Access Not Configured"
+
+NO significa:
+- Problema de permisos de usuario
+- Problema de autenticacion
+- Problema de Cloud Shell
+
+SIGNIFICA: La API no esta habilitada en el PROYECTO
+
+SOLUCION: gcloud services enable compute.googleapis.com
+
+RECUERDA: APIs se habilitan POR PROYECTO, no por usuario ni por instancia.
+                </div>
+
+                <h3>7. Stackdriver = Cloud Operations (nombres viejos)</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 16:</strong> No reconociste el servicio correcto.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Nombre VIEJO (Stackdriver)</th>
+                        <th>Nombre NUEVO</th>
+                        <th>Para que sirve</th>
+                    </tr>
+                    <tr>
+                        <td>Stackdriver Logging</td>
+                        <td>Cloud Logging</td>
+                        <td>Ver logs de texto</td>
+                    </tr>
+                    <tr>
+                        <td>Stackdriver Monitoring</td>
+                        <td>Cloud Monitoring</td>
+                        <td>Metricas, dashboards, alertas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Stackdriver Error Reporting</strong></td>
+                        <td><strong>Error Reporting</strong></td>
+                        <td><strong>Stack traces, crashes, errores agrupados</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Stackdriver Debugger</td>
+                        <td>Cloud Debugger</td>
+                        <td>Debug en produccion sin detener app</td>
+                    </tr>
+                    <tr>
+                        <td>Stackdriver Trace</td>
+                        <td>Cloud Trace</td>
+                        <td>Latencia entre servicios</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    "Stack traces" + "crashes" + "errores agrupados" = <strong>Error Reporting</strong> (no Logging!)
+                </div>
+
+                <h3>8. Flow Logs vs Activity Logs</h3>
+                <div class="warning">
+                    <strong>Fallaste en pregunta 50:</strong> Confundiste tipos de logs.
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tipo de Log</th>
+                        <th>Que registra</th>
+                        <th>Palabras clave</th>
+                    </tr>
+                    <tr>
+                        <td><strong>VPC Flow Logs</strong></td>
+                        <td>Trafico de RED (IPs, puertos, bytes)</td>
+                        <td>"red", "network", "trafico", "conexiones"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Activity Logs</strong></td>
+                        <td>Acciones en recursos (crear, borrar, modificar)</td>
+                        <td>"quien creo", "quien elimino", "audit"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Container Logs</strong></td>
+                        <td>Logs de aplicacion en contenedores</td>
+                        <td>"stdout", "stderr", "aplicacion"</td>
+                    </tr>
+                </table>
+
+                <div class="exam-tip">
+                    "Analizar registros de RED" = <strong>VPC Flow Logs</strong>
+                </div>
+
+                <h3>9. Comandos de Inicializacion</h3>
+                <div class="warning">
+                    <strong>Pregunta 44:</strong> Que comando inicializa gcloud?
+                </div>
+
+                <div class="diagram">
+ACCION                          COMANDO
+--------------------------------------------------
+Inicializar gcloud              gcloud init
+Ver cuenta activa               gcloud auth list
+Cambiar cuenta                  gcloud config set account EMAIL
+Ver proyecto actual             gcloud config get-value project
+Cambiar proyecto                gcloud config set project PROJECT_ID
+                </div>
+
+                <h3>10. Donde se Configura Cada Cosa</h3>
+
+                <table>
+                    <tr>
+                        <th>Configuracion</th>
+                        <th>Herramienta</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>Proyecto default</td>
+                        <td>gcloud (NO bq, NO gsutil)</td>
+                        <td><code>gcloud config set project</code></td>
+                    </tr>
+                    <tr>
+                        <td>Region/Zona default</td>
+                        <td>gcloud</td>
+                        <td><code>gcloud config set compute/region</code></td>
+                    </tr>
+                    <tr>
+                        <td>Ver config actual</td>
+                        <td>gcloud</td>
+                        <td><code>gcloud config list</code></td>
+                    </tr>
+                </table>
+
+                <div class="key-point">
+                    <strong>bq y gsutil HEREDAN la configuracion de gcloud.</strong>
+                    No tienen sus propios comandos de configuracion de proyecto.
+                </div>
+            </div>
+
+            <!-- ==================== RESUMEN RAPIDO ==================== -->
+            <div class="card">
+                <h2>Resumen Rapido - Cheat Sheet</h2>
+
+                <h3>Networking</h3>
+                <table>
+                    <tr>
+                        <th>Pregunta dice...</th>
+                        <th>Respuesta</th>
+                    </tr>
+                    <tr>
+                        <td>"HTTP", "URL path", "routing por contenido"</td>
+                        <td>Application LB (L7)</td>
+                    </tr>
+                    <tr>
+                        <td>"TCP/UDP", "bajo latencia", "gaming"</td>
+                        <td>Network LB (L4)</td>
+                    </tr>
+                    <tr>
+                        <td>"Microservicios internos"</td>
+                        <td>Internal LB</td>
+                    </tr>
+                    <tr>
+                        <td>"Centralizar red entre proyectos"</td>
+                        <td>Shared VPC</td>
+                    </tr>
+                    <tr>
+                        <td>"Conectar 2 VPCs"</td>
+                        <td>VPC Peering</td>
+                    </tr>
+                    <tr>
+                        <td>"VM privada sale a internet"</td>
+                        <td>Cloud NAT</td>
+                    </tr>
+                    <tr>
+                        <td>"Conectar con on-premises via internet"</td>
+                        <td>Cloud VPN</td>
+                    </tr>
+                    <tr>
+                        <td>"Conexion dedicada con on-premises"</td>
+                        <td>Dedicated Interconnect</td>
+                    </tr>
+                </table>
+
+                <h3>IAM</h3>
+                <table>
+                    <tr>
+                        <th>Pregunta dice...</th>
+                        <th>Respuesta</th>
+                    </tr>
+                    <tr>
+                        <td>"VM accede a Cloud Storage"</td>
+                        <td>Attached Service Account</td>
+                    </tr>
+                    <tr>
+                        <td>"Pod de GKE accede a recursos"</td>
+                        <td>Workload Identity</td>
+                    </tr>
+                    <tr>
+                        <td>"Servidor on-premises accede a GCP"</td>
+                        <td>Service Account Key</td>
+                    </tr>
+                    <tr>
+                        <td>"Menor privilegio" / "mas seguro"</td>
+                        <td>Rol Predefinido (NO basico)</td>
+                    </tr>
+                    <tr>
+                        <td>"Multiples usuarios mismo acceso"</td>
+                        <td>Google Group</td>
+                    </tr>
+                    <tr>
+                        <td>"Quitar permiso heredado"</td>
+                        <td>Quitar del nivel superior, no se puede en inferior</td>
+                    </tr>
+                </table>
+
+                <h3>Logs</h3>
+                <table>
+                    <tr>
+                        <th>Pregunta dice...</th>
+                        <th>Respuesta</th>
+                    </tr>
+                    <tr>
+                        <td>"Quien creo/elimino recurso"</td>
+                        <td>Admin Activity logs</td>
+                    </tr>
+                    <tr>
+                        <td>"Quien leyo datos"</td>
+                        <td>Data Access logs (debes habilitarlo!)</td>
+                    </tr>
+                    <tr>
+                        <td>"Guardar logs 7 anos"</td>
+                        <td>Log Sink a Cloud Storage</td>
+                    </tr>
+                    <tr>
+                        <td>"Analizar logs con SQL"</td>
+                        <td>Log Sink a BigQuery</td>
+                    </tr>
+                    <tr>
+                        <td>"Alertar por CPU > 80%"</td>
+                        <td>Cloud Monitoring (no Logging)</td>
+                    </tr>
+                    <tr>
+                        <td>"Monitorear memoria de VM"</td>
+                        <td>Instalar Ops Agent</td>
+                    </tr>
+                    <tr>
+                        <td>"Alertar cuando aparezca error X"</td>
+                        <td>Log-based Metric + Alerta en Monitoring</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCION SIMULACROS -->
+        <section id="simulacros">
+            <h1>Simulacros de Examen</h1>
+            <p style="text-align: center; color: #888; margin-bottom: 30px;">Cada simulacro tiene 50 preguntas con feedback detallado. Se abren en una nueva ventana.</p>
+            <div class="card-grid">
+                <div class="card" style="text-align: center;">
+                    <h3 style="margin-bottom: 15px;">Simulacro 1</h3>
+                    <p style="color: #888; margin-bottom: 15px;">50 preguntas basadas en escenarios reales</p>
+                    <span class="badge badge-blue" style="margin-bottom: 20px;">Escenarios</span><br><br>
+                    <a href="simulacro_gcp1.html" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #4fc3f7, #0288d1); color: white; padding: 12px 30px; border-radius: 10px; text-decoration: none; font-weight: bold;">Iniciar</a>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <h3 style="margin-bottom: 15px;">Simulacro 2</h3>
+                    <p style="color: #888; margin-bottom: 15px;">50 preguntas por categoria</p>
+                    <span class="badge badge-purple" style="margin-bottom: 20px;">Categorias</span><br><br>
+                    <a href="simulacro_gcp2.html" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #9c27b0, #673ab7); color: white; padding: 12px 30px; border-radius: 10px; text-decoration: none; font-weight: bold;">Iniciar</a>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <h3 style="margin-bottom: 15px;">Simulacro 3</h3>
+                    <p style="color: #888; margin-bottom: 15px;">50 preguntas - Examen Final</p>
+                    <span class="badge badge-orange" style="margin-bottom: 20px;">Final</span><br><br>
+                    <a href="simulacro_gcp3.html" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #ff9800, #f44336); color: white; padding: 12px 30px; border-radius: 10px; text-decoration: none; font-weight: bold;">Iniciar</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update nav links
+            document.querySelectorAll('nav ul li a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('onclick').includes(sectionId)) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            const sections = ['inicio', 'dia1', 'dia2', 'dia3', 'dia4', 'dia5', 'trampas', 'simulacros'];
+            const currentSection = document.querySelector('section.active').id;
+            const currentIndex = sections.indexOf(currentSection);
+
+            if (e.key === 'ArrowRight' && currentIndex < sections.length - 1) {
+                showSection(sections[currentIndex + 1]);
+            } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                showSection(sections[currentIndex - 1]);
+            }
+        });
+    </script>
+
+    <footer style="text-align: center; padding: 30px 20px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); color: #666; font-size: 0.85rem;">
+        <a href="https://www.linkedin.com/in/brunoghernandez/" target="_blank" style="color: #4fc3f7; text-decoration: none; transition: color 0.3s;">for Bruno Hernandez</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro 3 - GCP ACE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        .header-sub {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .header-progress {
+            background: rgba(79, 195, 247, 0.15);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4fc3f7, #0288d1);
+            transition: width 0.5s ease;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .category-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .option:hover:not(.disabled) {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: rgba(79, 195, 247, 0.5);
+            transform: translateX(5px);
+        }
+        .option.disabled { cursor: default; }
+        .option.correct-selected {
+            background: rgba(76, 175, 80, 0.2) !important;
+            border-color: #4caf50 !important;
+        }
+        .option.wrong-selected {
+            background: rgba(244, 67, 54, 0.2) !important;
+            border-color: #f44336 !important;
+        }
+        .option.correct-unselected {
+            border-color: #4caf50 !important;
+            border-style: dashed !important;
+            background: rgba(76, 175, 80, 0.08) !important;
+        }
+        .option.dim { opacity: 0.5; }
+        .opt-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(79, 195, 247, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            color: #4fc3f7;
+            font-size: 0.85rem;
+        }
+        .opt-text {
+            padding-top: 5px;
+            line-height: 1.6;
+        }
+        .feedback {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            border-left: 4px solid #4fc3f7;
+            animation: fadeIn 0.3s ease;
+        }
+        .feedback-status {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .feedback-status.correct { color: #4caf50; }
+        .feedback-status.wrong { color: #f44336; }
+        .rationale {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+        .rationale.correct-r {
+            border-left-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        .rationale strong { color: #4fc3f7; }
+        .btn {
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 195, 247, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            box-shadow: none;
+        }
+        .results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .results-percent {
+            font-size: 5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .results-label {
+            font-size: 1.4rem;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .results-label.pass { color: #4caf50; }
+        .results-label.fail { color: #ff9800; }
+        .results-feedback {
+            color: #888;
+            max-width: 550px;
+            margin: 15px auto;
+            line-height: 1.8;
+        }
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            max-width: 500px;
+            margin: 30px auto;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-box .label { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-box .value { font-size: 1.8rem; font-weight: bold; color: #4fc3f7; margin-top: 5px; }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #4fc3f7;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 12px 25px;
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: #4fc3f7;
+        }
+        .hidden { display: none; }
+        @media (max-width: 768px) {
+            .header { padding: 10px 15px; }
+            .header-title { font-size: 1rem; }
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="header-title">Simulacro 3 - Examen Final</div>
+            <div class="header-sub">50 Preguntas | Preparacion Definitiva</div>
+        </div>
+        <div class="header-progress" id="progress">1 / 50</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 2%"></div></div>
+
+    <div class="container">
+        <div id="quiz-card" class="quiz-card">
+            <span class="category-badge" id="q-cat">ESCENARIO</span>
+            <div class="question-text" id="q-text">Cargando...</div>
+            <div class="options" id="options"></div>
+            <div id="feedback" class="hidden"></div>
+        </div>
+
+        <div id="results" class="quiz-card hidden">
+            <div class="results">
+                <h2 style="color: #4fc3f7; margin-bottom: 10px;">Simulacro Completado</h2>
+                <div class="results-percent" id="r-percent">0%</div>
+                <div class="results-label" id="r-status"></div>
+                <div class="results-stats">
+                    <div class="stat-box">
+                        <div class="label">Aciertos</div>
+                        <div class="value" id="r-score">0/50</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Nivel</div>
+                        <div class="value" id="r-level" style="font-size: 1rem;">-</div>
+                    </div>
+                </div>
+                <p class="results-feedback" id="r-feedback"></p>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 25px;">
+                    <button onclick="restart()" class="btn">Reintentar</button>
+                    <a href="estudio_gcp.html" class="back-link">Volver al Estudio</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="estudio_gcp.html" class="back-link">Volver al Estudio</a>
+        </div>
+    </div>
+
+    <script>
+const questions = [
+            { cat: "CLI / CONFIG", q: "Quieres mostrar todos los jobs de BigQuery de un proyecto y deseas configurar este proyecto como predeterminado para la herramienta de línea de comandos bq. ¿Qué deberías hacer?", options: [
+                { text: "Usar 'gcloud config set project'.", correct: true, rationale: "bq hereda la configuración de gcloud. gcloud es el administrador de configuración central." },
+                { text: "Usar 'bq config set project'.", correct: false, rationale: "bq no tiene este comando de configuración persistente." },
+                { text: "Habilitar la API de BigQuery.", correct: false, rationale: "Habilitar la API no configura el proyecto por defecto en la CLI." },
+                { text: "No es necesario hacer nada.", correct: false, rationale: "Cada sesión debe saber a qué proyecto apuntar." }
+            ]},
+            { cat: "STORAGE", q: "Necesitas almacenar 2 TB de objetos durante una semana para una auditoría de agro y es muy poco probable recuperarlos. ¿Cuál es la opción más rentable?", options: [
+                { text: "Bucket de Cloud Storage Regional (Standard).", correct: true, rationale: "Standard no tiene mínimo de días. Nearline (30) y Coldline (90) te cobrarían el mínimo completo." },
+                { text: "Bucket en modo Coldline.", correct: false, rationale: "Pagarías 90 días por un uso de 7 días." },
+                { text: "Bucket en modo Nearline.", correct: false, rationale: "Pagarías 30 días por un uso de 7 días." },
+                { text: "Cloud Bigtable.", correct: false, rationale: "No es para almacenamiento de objetos." }
+            ]},
+            { cat: "KUBERNETES", q: "Un ingeniero junior ha usado el comando para enumerar pods, pero algunos de otros namespaces no aparecen. ¿Cómo puede enumerar los pods de todos los namespaces?", options: [
+                { text: "kubectl get pods --all-namespaces", correct: true, rationale: "Es el flag estándar para ver recursos fuera del namespace default." },
+                { text: "kubectl get pods -o wide", correct: false, rationale: "Wide da detalles técnicos, no cambia el namespace." },
+                { text: "gcloud container clusters list-pods", correct: false, rationale: "gcloud no maneja pods internos." },
+                { text: "kubectl get pods --show-all", correct: false, rationale: "Comando incorrecto." }
+            ]},
+            { cat: "KUBERNETES", q: "Necesitas crear un clúster de GKE que pueda ajustar automáticamente la escala de la cantidad de nodos workers. ¿Qué deberías hacer?", options: [
+                { text: "Habilitar el auto-escalado (Cluster Autoscaler) en GKE.", correct: true, rationale: "El Cluster Autoscaler gestiona la cantidad de máquinas físicas (nodos)." },
+                { text: "Habilitar auto-escalado en el grupo de instancias (MIG) manualmente.", correct: false, rationale: "GKE debe gestionar su propio MIG, no tú." },
+                { text: "Crear un clúster estándar e instalar scripts de bash.", correct: false, rationale: "Ineficiente y no recomendado." },
+                { text: "Usar Horizontal Pod Autoscaler.", correct: false, rationale: "HPA escala pods, no nodos." }
+            ]},
+            { cat: "COMPUTE ENGINE", q: "Tienes un servidor en la zona europe-west1-d. Necesitas garantizar la alta disponibilidad y replicar el servidor en europe-west2-c con el menor número de pasos. ¿Qué haces?", options: [
+                { text: "Crear snapshot del disco -> crear disco en europe-west2-c -> crear VM nueva.", correct: true, rationale: "Snapshots son globales y permiten recrear discos en otras zonas rápidamente." },
+                { text: "Usar gcloud compute instances move.", correct: false, rationale: "Mueve la instancia, no la replica para HA." },
+                { text: "Copiar el disco usando gcloud entre zonas.", correct: false, rationale: "gcloud no puede copiar discos directamente así." },
+                { text: "No se puede replicar entre regiones distintas.", correct: false, rationale: "Falso." }
+            ]},
+            { cat: "DATABASES", q: "Tu empresa procesa grandes volúmenes de datos de IoT con marcas de tiempo (Petabytes). Desea la opción de almacenamiento de mejor rendimiento de escritura. ¿Qué producto usa?", options: [
+                { text: "Cloud Bigtable.", correct: true, rationale: "Es la base NoSQL optimizada para alta ingesta y series de tiempo." },
+                { text: "Cloud SQL.", correct: false, rationale: "No escala a petabytes para este uso." },
+                { text: "BigQuery.", correct: false, rationale: "Lento para escrituras individuales continuas masivas." },
+                { text: "Cloud Storage.", correct: false, rationale: "No es una base de datos consultable con alto rendimiento." }
+            ]},
+            { cat: "IAM", q: "Es usted propietario de un proyecto y necesita que un colega despliegue una versión nueva en App Engine con el privilegio mínimo. ¿Qué rol le asigna?", options: [
+                { text: "App Engine Deployer.", correct: true, rationale: "Otorga permiso de escritura solo para crear versiones nuevas." },
+                { text: "Project Editor.", correct: false, rationale: "Demasiado amplio." },
+                { text: "App Engine Service Admin.", correct: false, rationale: "No permite desplegar versiones directamente." },
+                { text: "App Engine Viewer.", correct: false, rationale: "Solo lectura." }
+            ]},
+            { cat: "CLI / AUTH", q: "Acabas de instalar el SDK de Google Cloud. ¿Cuál es la mejor manera de inicializar las herramientas de línea de comandos?", options: [
+                { text: "gcloud init", correct: true, rationale: "Es el asistente que configura login, proyecto y zonas." },
+                { text: "gcloud auth login", correct: false, rationale: "Solo hace el login." },
+                { text: "gcloud config set project", correct: false, rationale: "Requiere haber hecho login previo." },
+                { text: "gsutil init", correct: false, rationale: "No existe." }
+            ]},
+            { cat: "NETWORKING", q: "Necesitas conectar tu centro de datos con GCP con 10 Gbps y latencia consistente sin usar internet. ¿Qué eliges?", options: [
+                { text: "Dedicated Interconnect.", correct: true, rationale: "Conexión física directa con Google." },
+                { text: "Cloud VPN.", correct: false, rationale: "Usa internet pública." },
+                { text: "Partner Interconnect.", correct: false, rationale: "Se usa a través de un tercero, no es conexión directa tuya." },
+                { text: "VPC Peering.", correct: false, rationale: "Para conectar dos VPCs en la nube." }
+            ]},
+            { cat: "GKE", q: "Diferencia crítica: ¿Qué objeto en Kubernetes es la unidad mínima de ejecución que contiene tus contenedores?", options: [
+                { text: "Pod.", correct: true, rationale: "El Pod es la unidad mínima de despliegue." },
+                { text: "Nodo.", correct: false, rationale: "El Nodo es la VM que aloja los Pods." },
+                { text: "Deployment.", correct: false, rationale: "Gestiona los Pods, pero no es la unidad de ejecución." },
+                { text: "Clúster.", correct: false, rationale: "Es el conjunto completo." }
+            ]},
+            // 11-20
+            { cat: "OPERATIONS", q: "Quieres monitorear la RAM de tus VMs en Compute Engine. Notas que la métrica no está en Cloud Monitoring. ¿Qué haces?", options: [
+                { text: "Instalar el Ops Agent en las VMs.", correct: true, rationale: "RAM es una métrica interna que requiere el agente instalado en el SO." },
+                { text: "Activar el firewall del puerto 80.", correct: false, rationale: "No tiene relación." },
+                { text: "Cambiar a una instancia más grande.", correct: false, rationale: "No afecta la visibilidad de métricas." },
+                { text: "Usar Cloud Logging.", correct: false, rationale: "Logging es para texto, no para métricas de RAM." }
+            ]},
+            { cat: "BILLING", q: "Quieres recibir alertas cuando el gasto supere los $100. ¿Dónde lo configuras?", options: [
+                { text: "Billing > Budgets & Alerts.", correct: true, rationale: "Es el lugar nativo para alertas de presupuesto." },
+                { text: "Cloud Monitoring.", correct: false, rationale: "Solo ve uso, no dólares de facturación directamente." },
+                { text: "IAM.", correct: false, rationale: "Gestiona permisos." },
+                { text: "BigQuery Billing Export.", correct: false, rationale: "Exporta datos, no genera alertas activas." }
+            ]},
+            { cat: "DATA / ETL", q: "Necesitas transformar datos de logs en tiempo real antes de guardarlos en BigQuery. ¿Qué usas?", options: [
+                { text: "Cloud Dataflow.", correct: true, rationale: "Es el servicio de procesamiento ETL para streaming." },
+                { text: "Deployment Manager.", correct: false, rationale: "Es para crear infraestructura." },
+                { text: "Cloud Build.", correct: false, rationale: "Es para CI/CD." },
+                { text: "Cloud Functions.", correct: false, rationale: "Podría servir, pero Dataflow es el estándar para ETL masivo." }
+            ]},
+            { cat: "APP ENGINE", q: "Quieres que tu app escale a cero instancias cuando no haya tráfico. ¿Qué entorno usas?", options: [
+                { text: "App Engine Standard.", correct: true, rationale: "Standard permite escalar a cero y ahorrar el 100%." },
+                { text: "App Engine Flexible.", correct: false, rationale: "Mantiene mínimo 1 instancia encendida." },
+                { text: "GKE.", correct: false, rationale: "Requiere nodos siempre encendidos." },
+                { text: "Cloud Spanner.", correct: false, rationale: "Es una base de datos." }
+            ]},
+            { cat: "COMPUTE ENGINE", q: "MIG: Tienes una instancia con error pero el MIG no la recrea. ¿Qué falta?", options: [
+                { text: "Configurar un Health Check de autorrecuperación.", correct: true, rationale: "Sin Health Check, el MIG solo sabe si la VM está prendida, no si la app funciona." },
+                { text: "Activar el autoescalado.", correct: false, rationale: "Escala por carga, no por salud." },
+                { text: "Reiniciar el clúster.", correct: false, rationale: "No soluciona la configuración." },
+                { text: "Cambiar el Instance Template.", correct: false, rationale: "Solo cambia la configuración de nuevas VMs." }
+            ]},
+            { cat: "IAM / SA", q: "Quieres que una VM lea de un bucket. ¿Cuál es la mejor práctica?", options: [
+                { text: "Asignar Service Account a la VM con permisos de lectura al bucket.", correct: true, rationale: "Evita usar llaves JSON manuales y usa identidades adjuntas." },
+                { text: "Bajar llave JSON al disco de la VM.", correct: false, rationale: "Riesgo de seguridad." },
+                { text: "Usar tu usuario de Gmail en la VM.", correct: false, rationale: "Pésima práctica." },
+                { text: "Hacer el bucket público.", correct: false, rationale: "Brecha de seguridad." }
+            ]},
+            { cat: "NETWORKING", q: "Dos proyectos necesitan comunicarse privadamente. ¿Opción más barata?", options: [
+                { text: "VPC Network Peering.", correct: true, rationale: "Sin costo de hardware de VPN y baja latencia." },
+                { text: "Cloud VPN.", correct: false, rationale: "Costo por túnel y tráfico." },
+                { text: "Dedicated Interconnect.", correct: false, rationale: "Muy caro." },
+                { text: "External Load Balancer.", correct: false, rationale: "Pasa por internet pública." }
+            ]},
+            { cat: "GKE", q: "No quieres gestionar los nodos trabajadores del clúster. ¿Qué modo eliges?", options: [
+                { text: "GKE Autopilot.", correct: true, rationale: "Google gestiona toda la infraestructura por ti." },
+                { text: "GKE Standard.", correct: false, rationale: "Tú gestionas los node-pools." },
+                { text: "Compute Engine manual.", correct: false, rationale: "Máximo esfuerzo." },
+                { text: "App Engine.", correct: false, rationale: "No es Kubernetes." }
+            ]},
+            { cat: "CLI / CONFIG", q: "Comando para ver qué cuenta de gcloud está activa actualmente.", options: [
+                { text: "gcloud auth list", correct: true, rationale: "Muestra las cuentas autenticadas y la activa (*)." },
+                { text: "gcloud config list", correct: false, rationale: "Muestra proyecto y zona, no necesariamente el usuario." },
+                { text: "whoami", correct: false, rationale: "Muestra el usuario de Linux." },
+                { text: "bq show", correct: false, rationale: "Muestra info de BigQuery." }
+            ]},
+            { cat: "STORAGE / ACL", q: "Quieres que los permisos se gestionen SOLO por IAM a nivel de bucket. ¿Qué activas?", options: [
+                { text: "Uniform Bucket-Level Access.", correct: true, rationale: "Desactiva las ACLs individuales para simplificar la seguridad." },
+                { text: "Bucket Lock.", correct: false, rationale: "Evita borrados." },
+                { text: "Versionado.", correct: false, rationale: "Protege archivos." },
+                { text: "Cloud Armor.", correct: false, rationale: "Es un WAF." }
+            ]},
+            // 21-30
+            { cat: "COMPUTE", q: "Quieres que una VM ejecute un script al arrancar para instalar Nginx. ¿Qué usas?", options: [
+                { text: "Startup Script en los metadatos.", correct: true, rationale: "Se ejecuta automáticamente en cada inicio." },
+                { text: "Snapshot.", correct: false, rationale: "Es una copia del disco." },
+                { text: "Cloud Scheduler.", correct: false, rationale: "Es para tareas programadas externas." },
+                { text: "Deployment Manager.", correct: false, rationale: "Crea el recurso, pero el script corre dentro." }
+            ]},
+            { cat: "LOGGING", q: "Quieres ver quién borró un disco ayer a las 3 PM. ¿Dónde miras?", options: [
+                { text: "Cloud Audit Logs (Admin Activity).", correct: true, rationale: "Registra cambios de infraestructura realizados por usuarios." },
+                { text: "VPC Flow Logs.", correct: false, rationale: "Muestra tráfico de red." },
+                { text: "Cloud Monitoring.", correct: false, rationale: "Muestra métricas." },
+                { text: "Error Reporting.", correct: false, rationale: "Muestra crashes de código." }
+            ]},
+            { cat: "STORAGE", q: "Deseas dar acceso temporal a un archivo a un usuario sin cuenta de Google. ¿Qué usas?", options: [
+                { text: "Signed URLs (URLs firmadas).", correct: true, rationale: "Da acceso temporal vía token a objetos privados." },
+                { text: "IAM Policy.", correct: false, rationale: "Requiere cuenta de Google." },
+                { text: "Hacer el bucket público.", correct: false, rationale: "Inseguro." },
+                { text: "Compartir pantalla.", correct: false, rationale: "No es una solución de nube." }
+            ]},
+            { cat: "NETWORKING", q: "Prioridad en Firewall. Regla A (Permitir, Prioridad 100). Regla B (Denegar, Prioridad 50). ¿Qué pasa?", options: [
+                { text: "Se deniega el tráfico.", correct: true, rationale: "El número más bajo tiene prioridad máxima (50 manda sobre 100)." },
+                { text: "Se permite el tráfico.", correct: false, rationale: "Incorrecto." },
+                { text: "Se bloquea el puerto 80.", correct: false, rationale: "Depende de la regla." },
+                { text: "GCP falla.", correct: false, rationale: "Incorrecto." }
+            ]},
+            { cat: "DATA", q: "Base de datos SQL con consistencia fuerte, global y escalado horizontal masivo. ¿Qué eliges?", options: [
+                { text: "Cloud Spanner.", correct: true, rationale: "Es la única que combina SQL con escalabilidad horizontal global." },
+                { text: "Cloud SQL.", correct: false, rationale: "No escala horizontalmente para escrituras de forma global." },
+                { text: "BigQuery.", correct: false, rationale: "Es para analítica, no transacciones en tiempo real." },
+                { text: "Firestore.", correct: false, rationale: "Es NoSQL." }
+            ]},
+            { cat: "GKE", q: "Actualizaste el código y quieres que Kubernetes reemplace los pods viejos por nuevos sin downtime. ¿Qué usas?", options: [
+                { text: "Rolling Update en el Deployment.", correct: true, rationale: "Estrategia por defecto para actualizar sin caída de servicio." },
+                { text: "Recreate.", correct: false, rationale: "Borra todo antes de crear, hay downtime." },
+                { text: "Borrar el namespace.", correct: false, rationale: "Borra todo." },
+                { text: "gcloud resize.", correct: false, rationale: "Cambia nodos, no pods." }
+            ]},
+            { cat: "OPERATIONS", q: "Quieres encontrar cuellos de botella de latencia entre tus microservicios. ¿Qué usas?", options: [
+                { text: "Cloud Trace.", correct: true, rationale: "Rastrea el tiempo de las peticiones entre servicios." },
+                { text: "Cloud Profiler.", correct: false, rationale: "Analiza el uso de CPU/RAM del código." },
+                { text: "Error Reporting.", correct: false, rationale: "Muestra errores de código." },
+                { text: "Cloud Monitoring.", correct: false, rationale: "Muestra gráficos de uso general." }
+            ]},
+            { cat: "IAM", q: "Quieres que un usuario pueda ver la factura pero NO pueda entrar a las VMs. ¿Qué rol le das?", options: [
+                { text: "Billing Account Viewer.", correct: true, rationale: "Acceso a facturación sin permisos de cómputo." },
+                { text: "Project Viewer.", correct: false, rationale: "Permite ver configuración de VMs." },
+                { text: "Billing Account Admin.", correct: false, rationale: "Podría borrar la tarjeta de crédito." },
+                { text: "Owner.", correct: false, rationale: "Acceso total." }
+            ]},
+            { cat: "COMPUTE", q: "Tu VM de agro se apagó. Ves que es de tipo 'Spot'. ¿Qué significa?", options: [
+                { text: "Google reclamó la capacidad para otro uso; tú pagas menos por esto.", correct: true, rationale: "Spot VMs son volátiles a cambio de grandes descuentos." },
+                { text: "Se acabó el disco.", correct: false, rationale: "No es el significado de Spot." },
+                { text: "Hubo un hackeo.", correct: false, rationale: "Falso." },
+                { text: "El firewall la mató.", correct: false, rationale: "Los firewalls no apagan VMs." }
+            ]},
+            { cat: "QUOTAS", q: "Error 'Quota CPUS exceeded' al intentar crear 20 VMs. ¿Qué haces?", options: [
+                { text: "Pedir un aumento de cuota en IAM & Admin.", correct: true, rationale: "Es un límite administrativo para evitar gastos accidentales." },
+                { text: "Borrar el proyecto.", correct: false, rationale: "Innecesario." },
+                { text: "Usar otra tarjeta de crédito.", correct: false, rationale: "No soluciona el límite de recursos." },
+                { text: "Cambiar el nombre de las VMs.", correct: false, rationale: "No afecta la cuota de CPU." }
+            ]},
+            // 31-40
+            { cat: "CLI / CONFIG", q: "Configuraste un proxy pero temes que tus credenciales se guarden en los logs de gcloud. ¿Cómo lo evitas?", options: [
+                { text: "Usar variables de entorno para las credenciales.", correct: true, rationale: "Las variables de entorno no se persisten en los logs de configuración." },
+                { text: "Usar gcloud config set.", correct: false, rationale: "Persiste los datos en el archivo de configuración." },
+                { text: "Encriptar el disco.", correct: false, rationale: "No evita que el log las registre." },
+                { text: "Borrar los logs cada hora.", correct: false, rationale: "Ineficiente." }
+            ]},
+            { cat: "NETWORKING", q: "Necesitas balancear tráfico HTTP global. Quieres usar Cloud CDN para acelerar estáticos. ¿Qué balanceador usas?", options: [
+                { text: "Global External HTTP(S) Load Balancer.", correct: true, rationale: "Es el que soporta integración con Cloud CDN." },
+                { text: "Network Load Balancer.", correct: false, rationale: "No soporta CDN." },
+                { text: "Internal Load Balancer.", correct: false, rationale: "Solo para tráfico privado." },
+                { text: "VPC Peering.", correct: false, rationale: "No balancea carga." }
+            ]},
+            { cat: "APP ENGINE", q: "Tu app necesita una librería de C++ muy vieja que no está en el runtime estándar. ¿Qué haces?", options: [
+                { text: "Usar App Engine Flexible con un Dockerfile personalizado.", correct: true, rationale: "Flexible permite cualquier dependencia vía contenedores." },
+                { text: "Usar App Engine Standard.", correct: false, rationale: "Runtimes cerrados." },
+                { text: "Subir la librería a un bucket.", correct: false, rationale: "No se puede instalar en el SO de Standard." },
+                { text: "No se puede usar en GCP.", correct: false, rationale: "Falso." }
+            ]},
+            { cat: "GKE", q: "Diferencia: Quieres que el clúster cree más NODOS cuando no hay lugar para más pods. ¿Qué activas?", options: [
+                { text: "Cluster Autoscaler.", correct: true, rationale: "Maneja el escalado de la infraestructura (VMs)." },
+                { text: "Horizontal Pod Autoscaler.", correct: false, rationale: "Maneja el escalado de pods (apps)." },
+                { text: "Vertical Pod Autoscaler.", correct: false, rationale: "Maneja el tamaño de los pods." },
+                { text: "MIG Autohealing.", correct: false, rationale: "Maneja fallos de VMs." }
+            ]},
+            { cat: "STORAGE", q: "Archivos de video que se ven solo 1 vez al mes pero deben estar disponibles rápido. ¿Clase?", options: [
+                { text: "Nearline.", correct: true, rationale: "Acceso mensual, costo de almacenamiento bajo." },
+                { text: "Standard.", correct: false, rationale: "Más caro de almacenar." },
+                { text: "Coldline.", correct: false, rationale: "Acceso trimestral." },
+                { text: "Archive.", correct: false, rationale: "Acceso anual." }
+            ]},
+            { cat: "IAM", q: "Quieres forzar que nadie cree buckets fuera de EE.UU. en toda la organización. ¿Qué usas?", options: [
+                { text: "Organization Policy (Resource Location Restriction).", correct: true, rationale: "Imponen restricciones a nivel de organización." },
+                { text: "IAM Roles.", correct: false, rationale: "Controlan quién, no dónde." },
+                { text: "Firewall.", correct: false, rationale: "No controla creación de recursos." },
+                { text: "Quotas.", correct: false, rationale: "Controlan cantidad, no ubicación." }
+            ]},
+            { cat: "COMPUTE", q: "Snapshot vs Imagen. Quieres guardar el estado de un disco para recuperarlo en caso de error. ¿Qué es mejor?", options: [
+                { text: "Snapshot.", correct: true, rationale: "Backups incrementales rápidos de discos individuales." },
+                { text: "Imagen.", correct: false, rationale: "Se usa para crear plantillas de VMs nuevas." },
+                { text: "Backup en cinta.", correct: false, rationale: "No existe en GCP de esa forma." },
+                { text: "Bucket.", correct: false, rationale: "Almacena archivos, no estados de disco vivo." }
+            ]},
+            { cat: "NETWORKING", q: "Quieres que tus VMs privadas (sin IP externa) descarguen parches de internet. ¿Qué usas?", options: [
+                { text: "Cloud NAT.", correct: true, rationale: "Permite salida a internet sin IP pública." },
+                { text: "Cloud Router solo.", correct: false, rationale: "Necesita el NAT habilitado." },
+                { text: "Internet Gateway manual.", correct: false, rationale: "No existe en GCP." },
+                { text: "Abrir firewall 0.0.0.0/0.", correct: false, rationale: "No sirve sin una IP para salir." }
+            ]},
+            { cat: "OPERATIONS", q: "Quieres que un desarrollador depure código en producción sin detener la app ni usar print statements. ¿Qué usas?", options: [
+                { text: "Cloud Debugger.", correct: true, rationale: "Permite tomar 'snapshots' del estado de las variables en vivo." },
+                { text: "Cloud Logging.", correct: false, rationale: "Solo muestra lo que ya imprimiste." },
+                { text: "SSH a la VM.", correct: false, rationale: "Podrías detener la app." },
+                { text: "Cloud Trace.", correct: false, rationale: "Es para latencia." }
+            ]},
+            { cat: "BIGQUERY", q: "Quieres exportar tus logs para analizarlos con SQL durante los próximos 2 años. ¿Qué haces?", options: [
+                { text: "Crear un Log Sink hacia BigQuery.", correct: true, rationale: "Exporta automáticamente los logs a BQ para análisis persistente." },
+                { text: "Hacer copy-paste manual.", correct: false, rationale: "Ineficiente." },
+                { text: "Exportar a un archivo CSV en el disco de la VM.", correct: false, rationale: "No es escalable ni permite SQL fácil." },
+                { text: "Habilitar Cloud Monitoring.", correct: false, rationale: "No es para SQL de logs." }
+            ]},
+            // 41-50
+            { cat: "DATABASES", q: "Quieres una base NoSQL para perfiles de usuario móvil, con esquemas flexibles y sincronización offline. ¿Qué eliges?", options: [
+                { text: "Firestore.", correct: true, rationale: "Base NoSQL documental ideal para apps móviles/web." },
+                { text: "Cloud SQL.", correct: false, rationale: "Es relacional (esquema rígido)." },
+                { text: "Bigtable.", correct: false, rationale: "Demasiado complejo y caro para perfiles de usuario simples." },
+                { text: "Redis.", correct: false, rationale: "Es una caché volátil." }
+            ]},
+            { cat: "GKE", q: "Quieres control total sobre la versión de Kubernetes y los nodos, pero quieres que Google maneje el Master. ¿Qué modo usas?", options: [
+                { text: "GKE Standard.", correct: true, rationale: "Te da control total sobre la infraestructura de los nodos." },
+                { text: "GKE Autopilot.", correct: false, rationale: "Google maneja los nodos, tienes menos control." },
+                { text: "Compute Engine manual.", correct: false, rationale: "Google no manejaría el Master." },
+                { text: "App Engine.", correct: false, rationale: "No es K8s." }
+            ]},
+            { cat: "STORAGE", q: "Quieres que los objetos subidos a un bucket sean inmutables por 5 años (nadie los pueda borrar). ¿Qué activas?", options: [
+                { text: "Retention Policy con Bucket Lock.", correct: true, rationale: "Asegura el cumplimiento legal impidiendo borrados." },
+                { text: "IAM Viewer.", correct: false, rationale: "No impide que un Admin borre." },
+                { text: "Versionado.", correct: false, rationale: "Permite borrar la versión actual." },
+                { text: "Encriptación.", correct: false, rationale: "Protege contra lectura, no contra borrado." }
+            ]},
+            { cat: "NETWORKING", q: "VPC Auto vs Custom. Quieres tener control total sobre los rangos IP y evitar solapamientos con tu red on-premise. ¿Qué eliges?", options: [
+                { text: "VPC Custom Mode.", correct: true, rationale: "Es la recomendada para producción." },
+                { text: "VPC Auto Mode.", correct: false, rationale: "Crea subnets con rangos predefinidos que pueden solaparse." },
+                { text: "Default VPC.", correct: false, rationale: "Es una Auto VPC." },
+                { text: "No usar VPC.", correct: false, rationale: "Imposible." }
+            ]},
+            { cat: "IAM", q: "Quieres auditar QUIÉN leyó un archivo específico en un bucket privado. Los logs de Admin Activity no lo muestran. ¿Qué te falta?", options: [
+                { text: "Habilitar Data Access Audit Logs.", correct: true, rationale: "Estos logs registran lecturas y escrituras de datos; están apagados por defecto (excepto en BigQuery)." },
+                { text: "Instalar el Ops Agent.", correct: false, rationale: "Es para métricas de VM." },
+                { text: "Activar el versionado.", correct: false, rationale: "No es para auditoría." },
+                { text: "Hacer el archivo público.", correct: false, rationale: "¡No!" }
+            ]},
+            { cat: "COMPUTE", q: "Quieres que tu VM mantenga su IP interna aunque se reinicie. ¿Qué tipo de IP usas?", options: [
+                { text: "Static Internal IP.", correct: true, rationale: "Asegura que la IP interna sea persistente." },
+                { text: "Ephemeral IP.", correct: false, rationale: "Cambia al reiniciar." },
+                { text: "Static External IP.", correct: false, rationale: "Es la IP de internet." },
+                { text: "DNS.", correct: false, rationale: "Es un nombre, no una IP." }
+            ]},
+            { cat: "RESOURCE MGMT", q: "Quieres mover un proyecto de una carpeta a otra. ¿Qué permiso necesitas?", options: [
+                { text: "Project Mover (o permisos en el nivel de organización/carpetas).", correct: true, rationale: "Mover proyectos requiere permisos en el nodo superior." },
+                { text: "Project Owner.", correct: false, rationale: "No es suficiente para mover entre carpetas superiores." },
+                { text: "Billing Admin.", correct: false, rationale: "Incorrecto." },
+                { text: "Network Admin.", correct: false, rationale: "Incorrecto." }
+            ]},
+            { cat: "DEPLOYMENT", q: "Quieres actualizar tu infraestructura usando un archivo YAML que describe el estado final deseado. ¿Qué usas?", options: [
+                { text: "Deployment Manager.", correct: true, rationale: "Es la herramienta declarativa de infraestructura nativa de GCP." },
+                { text: "Terraform.", correct: false, rationale: "Es de terceros (aunque muy usada, DM es la respuesta 'nativa')." },
+                { text: "Scripts de gcloud.", correct: false, rationale: "Son imperativos, no declarativos." },
+                { text: "Cloud Build.", correct: false, rationale: "Es el motor de ejecución, no la herramienta de descripción." }
+            ]},
+            { cat: "OPERATIONS", q: "Recibes una alerta de que tu CPU está al 100%. Quieres ver qué procesos consumen más recursos sin entrar por SSH. ¿Qué usas?", options: [
+                { text: "Cloud Profiler.", correct: true, rationale: "Muestra el consumo de recursos a nivel de funciones de código." },
+                { text: "Cloud Monitoring.", correct: false, rationale: "Solo muestra el gráfico del 100%, no 'qué proceso'." },
+                { text: "Cloud Logging.", correct: false, rationale: "Solo muestra texto." },
+                { text: "VPC Flow Logs.", correct: false, rationale: "Muestra tráfico de red." }
+            ]},
+            { cat: "BILLING", q: "Quieres exportar tus datos de facturación para hacer un dashboard en Looker Studio. ¿Cuál es el destino recomendado?", options: [
+                { text: "BigQuery.", correct: true, rationale: "Es el destino estándar para exportación y análisis de facturación masiva." },
+                { text: "Cloud Storage.", correct: false, rationale: "Dificulta el análisis SQL directo." },
+                { text: "Firestore.", correct: false, rationale: "No es para analítica." },
+                { text: "Google Sheets.", correct: false, rationale: "No escala para volúmenes grandes de logs de facturación." }
+            ]}
+        ];
+
+        // --- ENGINE ---
+        let idx = 0, score = 0, answered = false, shuffled = [];
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function load() {
+            const q = questions[idx];
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-cat').innerText = q.cat || 'ESCENARIO';
+            document.getElementById('options').innerHTML = '';
+            document.getElementById('feedback').classList.add('hidden');
+            answered = false;
+
+            document.getElementById('progress').innerText = (idx + 1) + ' / ' + questions.length;
+            document.getElementById('progress-fill').style.width = ((idx + 1) / questions.length * 100) + '%';
+
+            shuffled = shuffle([...q.options]);
+            shuffled.forEach(function(opt, i) {
+                var div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = '<div class="opt-letter">' + String.fromCharCode(65 + i) + '</div><div class="opt-text">' + opt.text + '</div>';
+                div.onclick = function() { pick(i); };
+                document.getElementById('options').appendChild(div);
+            });
+        }
+
+        function pick(si) {
+            if (answered) return;
+            answered = true;
+            var correct = shuffled[si].correct;
+            if (correct) score++;
+
+            var opts = document.getElementById('options').children;
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                opts[i].onclick = null;
+                if (shuffled[i].correct) {
+                    opts[i].classList.add(i === si ? 'correct-selected' : 'correct-unselected');
+                } else if (i === si) {
+                    opts[i].classList.add('wrong-selected');
+                } else {
+                    opts[i].classList.add('dim');
+                }
+            }
+
+            var fb = document.getElementById('feedback');
+            var html = '<div class="feedback">';
+            html += '<div class="feedback-status ' + (correct ? 'correct' : 'wrong') + '">' + (correct ? '&#10004; Correcto' : '&#10008; Incorrecto') + '</div>';
+            shuffled.forEach(function(o, i) {
+                html += '<div class="rationale ' + (o.correct ? 'correct-r' : '') + '"><strong>' + String.fromCharCode(65 + i) + ':</strong> ' + o.rationale + '</div>';
+            });
+            html += '<button onclick="next()" class="btn">Siguiente</button></div>';
+            fb.innerHTML = html;
+            fb.classList.remove('hidden');
+            fb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function next() {
+            idx++;
+            if (idx < questions.length) {
+                load();
+                window.scrollTo(0, 0);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            var r = document.getElementById('results');
+            r.classList.remove('hidden');
+
+            var pct = Math.round((score / questions.length) * 100);
+            document.getElementById('r-percent').innerText = pct + '%';
+            document.getElementById('r-score').innerText = score + '/' + questions.length;
+
+            var status = document.getElementById('r-status');
+            var level = document.getElementById('r-level');
+            var fb = document.getElementById('r-feedback');
+
+            if (pct >= 90) {
+                status.innerText = 'APROBADO CON EXCELENCIA';
+                status.className = 'results-label pass';
+                level.innerText = 'Professional Ready';
+                fb.innerText = 'Dominio casi total. Estas mas que listo para el examen real.';
+            } else if (pct >= 80) {
+                status.innerText = 'APROBADO';
+                status.className = 'results-label pass';
+                level.innerText = 'ACE Ready';
+                fb.innerText = 'Buen trabajo. Base solida, repasa los pocos errores y estaras perfecto.';
+            } else if (pct >= 70) {
+                status.innerText = 'CERCA DEL OBJETIVO';
+                status.className = 'results-label fail';
+                level.innerText = 'Casi listo';
+                fb.innerText = 'Vas por buen camino pero hay margen de riesgo. Repasa IAM, Networking y los conceptos que fallaste.';
+            } else {
+                status.innerText = 'NECESITA REFUERZO';
+                status.className = 'results-label fail';
+                level.innerText = 'En formacion';
+                fb.innerText = 'Hay conceptos que necesitas consolidar. Enfocate en entender el por que de las arquitecturas.';
+            }
+
+            document.getElementById('progress').innerText = 'FIN';
+        }
+
+        function restart() {
+            idx = 0; score = 0;
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            load();
+            window.scrollTo(0, 0);
+        }
+
+        load();
+    </script>
+
+    <footer style="text-align: center; padding: 30px 20px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); color: #666; font-size: 0.85rem;">
+        <a href="https://www.linkedin.com/in/brunoghernandez/" target="_blank" style="color: #4fc3f7; text-decoration: none;">for Bruno Hernandez</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro 1 - GCP ACE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        .header-sub {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .header-progress {
+            background: rgba(79, 195, 247, 0.15);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4fc3f7, #0288d1);
+            transition: width 0.5s ease;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .category-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .option:hover:not(.disabled) {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: rgba(79, 195, 247, 0.5);
+            transform: translateX(5px);
+        }
+        .option.disabled { cursor: default; }
+        .option.correct-selected {
+            background: rgba(76, 175, 80, 0.2) !important;
+            border-color: #4caf50 !important;
+        }
+        .option.wrong-selected {
+            background: rgba(244, 67, 54, 0.2) !important;
+            border-color: #f44336 !important;
+        }
+        .option.correct-unselected {
+            border-color: #4caf50 !important;
+            border-style: dashed !important;
+            background: rgba(76, 175, 80, 0.08) !important;
+        }
+        .option.dim { opacity: 0.5; }
+        .opt-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(79, 195, 247, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            color: #4fc3f7;
+            font-size: 0.85rem;
+        }
+        .opt-text {
+            padding-top: 5px;
+            line-height: 1.6;
+        }
+        .feedback {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            border-left: 4px solid #4fc3f7;
+            animation: fadeIn 0.3s ease;
+        }
+        .feedback-status {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .feedback-status.correct { color: #4caf50; }
+        .feedback-status.wrong { color: #f44336; }
+        .rationale {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+        .rationale.correct-r {
+            border-left-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        .rationale strong { color: #4fc3f7; }
+        .btn {
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 195, 247, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            box-shadow: none;
+        }
+        .results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .results-percent {
+            font-size: 5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .results-label {
+            font-size: 1.4rem;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .results-label.pass { color: #4caf50; }
+        .results-label.fail { color: #ff9800; }
+        .results-feedback {
+            color: #888;
+            max-width: 550px;
+            margin: 15px auto;
+            line-height: 1.8;
+        }
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            max-width: 500px;
+            margin: 30px auto;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-box .label { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-box .value { font-size: 1.8rem; font-weight: bold; color: #4fc3f7; margin-top: 5px; }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #4fc3f7;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 12px 25px;
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: #4fc3f7;
+        }
+        .hidden { display: none; }
+        @media (max-width: 768px) {
+            .header { padding: 10px 15px; }
+            .header-title { font-size: 1rem; }
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="header-title">Simulacro 1 - Associate Cloud Engineer</div>
+            <div class="header-sub">50 Preguntas | Escenarios Reales</div>
+        </div>
+        <div class="header-progress" id="progress">1 / 50</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 2%"></div></div>
+
+    <div class="container">
+        <div id="quiz-card" class="quiz-card">
+            <span class="category-badge" id="q-cat">ESCENARIO</span>
+            <div class="question-text" id="q-text">Cargando...</div>
+            <div class="options" id="options"></div>
+            <div id="feedback" class="hidden"></div>
+        </div>
+
+        <div id="results" class="quiz-card hidden">
+            <div class="results">
+                <h2 style="color: #4fc3f7; margin-bottom: 10px;">Simulacro Completado</h2>
+                <div class="results-percent" id="r-percent">0%</div>
+                <div class="results-label" id="r-status"></div>
+                <div class="results-stats">
+                    <div class="stat-box">
+                        <div class="label">Aciertos</div>
+                        <div class="value" id="r-score">0/50</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Nivel</div>
+                        <div class="value" id="r-level" style="font-size: 1rem;">-</div>
+                    </div>
+                </div>
+                <p class="results-feedback" id="r-feedback"></p>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 25px;">
+                    <button onclick="restart()" class="btn">Reintentar</button>
+                    <a href="estudio_gcp.html" class="back-link">Volver al Estudio</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="estudio_gcp.html" class="back-link">Volver al Estudio</a>
+        </div>
+    </div>
+
+    <script>
+const questions = [
+            {
+                q: "Stella se ha unido recientemente a tu equipo de operaciones en 'Cymbal Superstore'. Su responsabilidad principal será monitorear el estado y el rendimiento de las instancias de Compute Engine en toda la organización para asegurar el tiempo de actividad. Stella no debe tener capacidad para modificar configuraciones ni acceder al código fuente. ¿Cuál es la forma más segura y eficiente de otorgarle los permisos necesarios?",
+                options: [
+                    { text: "Asignar a Stella el rol de 'roles/compute.viewer' a nivel de Organización o Carpeta.", correct: true, rationale: "El rol 'Viewer' es un rol predefinido que otorga acceso de solo lectura ('get', 'list') a los recursos de Compute Engine. Asignarlo a un nivel superior asegura que herede el acceso a todos los proyectos actuales y futuros." },
+                    { text: "Crear un rol personalizado con 'compute.instances.get' y asignarlo proyecto por proyecto.", correct: false, rationale: "Ineficiente administrativamente. Además, en IAM no se asignan permisos sueltos directamente sin un rol contenedor." },
+                    { text: "Añadir a Stella al grupo 'Network Admins' y vincular ese grupo al rol 'roles/compute.networkAdmin'.", correct: false, rationale: "Viola el principio de menor privilegio. NetworkAdmin permite modificar redes y firewalls, lo cual excede las necesidades de monitoreo de Stella." },
+                    { text: "Asignar la política 'viewer' directamente al usuario Stella en cada instancia.", correct: false, rationale: "Terminología incorrecta. Las políticas se vinculan a recursos para otorgar roles a miembros. No se asigna una política a un usuario, y hacerlo instancia por instancia es inmanejable." }
+                ]
+            },
+            {
+                q: "Tu organización, 'Global Retail', tiene una estructura compleja con múltiples departamentos. Necesitas organizar tus recursos en Google Cloud para reflejar esta estructura (Ventas, IT, Finanzas) y facilitar la gestión de políticas de acceso y facturación. ¿Cuál es la jerarquía de recursos correcta que debes implementar?",
+                options: [
+                    { text: "Organización > Carpetas (Dept) > Proyectos > Recursos.", correct: true, rationale: "Esta es la jerarquía canónica y recomendada. La Organización es la raíz, las Carpetas permiten agrupar por departamentos (negocio), los Proyectos contienen las aplicaciones/entornos, y los Recursos (VMs, Buckets) viven dentro de los proyectos." },
+                    { text: "Organización > Proyectos > Recursos > Carpetas.", correct: false, rationale: "Las carpetas son contenedores de proyectos, no pueden estar dentro de los recursos." },
+                    { text: "Proyectos > Organización > Carpetas > Recursos.", correct: false, rationale: "Un Proyecto no puede contener a una Organización; la Organización es el nodo raíz superior." },
+                    { text: "Recursos > Carpetas > Organización > Proyectos.", correct: false, rationale: "El orden está completamente invertido. Los recursos son el nivel más bajo (hojas del árbol)." }
+                ]
+            },
+            {
+                q: "Jeffrey es el administrador de la cuenta de facturación de tu proyecto principal. El equipo de Finanzas ha solicitado ser notificado inmediatamente por correo electrónico si el gasto mensual del proyecto supera el 50% del presupuesto asignado. Jeffrey no quiere darles acceso a la consola de facturación ni gestionar roles IAM complejos para esto. ¿Qué solución nativa debes configurar?",
+                options: [
+                    { text: "En la configuración del Presupuesto (Budget), añadir los correos electrónicos del equipo de Finanzas al canal de notificaciones de monitoreo.", correct: true, rationale: "La herramienta de Presupuestos permite vincular un 'Cloud Monitoring Notification Channel' (que puede ser una lista de emails) directamente a las alertas de umbral, sin necesidad de que los destinatarios tengan roles de IAM en el proyecto o cuenta de facturación." },
+                    { text: "Asignar el rol 'Project Owner' a todo el equipo de Finanzas.", correct: false, rationale: "Viola gravemente el principio de menor privilegio. Otorga control total sobre la infraestructura solo para recibir un email." },
+                    { text: "Crear un script en Cloud Functions que consulte la API de Billing diariamente y envíe un email.", correct: false, rationale: "Es una solución personalizada compleja (Overengineering). La funcionalidad de alertas es nativa de la plataforma." },
+                    { text: "Suscribir manualmente a los usuarios a un tema de Pub/Sub.", correct: false, rationale: "Pub/Sub se usa para integración programática (ej. enviar a Slack vía código), no es la forma directa de enviar correos legibles a usuarios finales desde la consola." }
+                ]
+            },
+            {
+                q: "Tu equipo de desarrollo necesita un entorno para ejecutar scripts de administración rápidos (gcloud, kubectl, terraform) sin tener que instalar y configurar el SDK en sus laptops locales. Quieren acceder a este entorno directamente desde el navegador web autenticados con sus credenciales de Google. ¿Qué herramienta deben usar?",
+                options: [
+                    { text: "Cloud Shell.", correct: true, rationale: "Cloud Shell es una máquina virtual efímera (gratuita) accesible desde el navegador que viene con todas las herramientas de línea de comandos (SDK, Docker, Terraform, Java, etc.) preinstaladas y autenticadas." },
+                    { text: "Google Cloud Console.", correct: false, rationale: "La consola es la interfaz gráfica (GUI), no un entorno de terminal para ejecutar scripts." },
+                    { text: "Cloud Mobile App.", correct: false, rationale: "Está diseñada para monitoreo y acciones rápidas desde dispositivos móviles, no para desarrollo o scripting intensivo." },
+                    { text: "Compute Engine VM.", correct: false, rationale: "Aunque puedes crear una VM, requiere configuración, tiene costo y no está integrada nativamente en la barra de herramientas del navegador como Cloud Shell." }
+                ]
+            },
+            {
+                q: "Estás auditando los permisos de un proyecto crítico. Encuentras un usuario que necesita poder detener, iniciar y modificar la configuración de las máquinas virtuales, pero no debería tener permiso para cambiar los permisos de acceso (IAM) de otros usuarios. Actualmente tiene el rol 'Viewer'. ¿A qué rol básico deberías actualizarlo para cumplir con el requisito mínimo?",
+                options: [
+                    { text: "Editor.", correct: true, rationale: "El rol básico 'Editor' permite ver y modificar (crear, borrar, cambiar estado) casi todos los recursos, pero NO permite gestionar políticas de IAM (dar acceso a otros), que es exclusivo de 'Owner' o 'IAM Admin'." },
+                    { text: "Owner.", correct: false, rationale: "El rol 'Owner' permite modificar recursos Y gestionar accesos/facturación. Esto excede los permisos requeridos (viola menor privilegio)." },
+                    { text: "Viewer.", correct: false, rationale: "Es el rol actual y es de solo lectura. No permite detener ni iniciar VMs." },
+                    { text: "Browser.", correct: false, rationale: "Es un rol muy limitado que solo permite navegar la jerarquía de proyectos, sin acceso al contenido de los recursos." }
+                ]
+            },
+            {
+                q: "Una empresa de servicios financieros necesita almacenar registros de transacciones (logs) durante un periodo de 7 años para cumplir con regulaciones gubernamentales. Es extremadamente improbable que se acceda a estos datos (menos de una vez al año), pero deben conservarse. El objetivo principal es minimizar el costo de almacenamiento. ¿Qué clase de almacenamiento eliges?",
+                options: [
+                    { text: "Archive Storage.", correct: true, rationale: "Diseñada específicamente para retención a largo plazo (> 1 año) y archivado de datos fríos. Tiene el costo más bajo por GB almacenado de todas las clases." },
+                    { text: "Standard Storage.", correct: false, rationale: "Es para datos 'calientes' de acceso frecuente. Es la opción más cara para almacenamiento a largo plazo." },
+                    { text: "Nearline Storage.", correct: false, rationale: "Diseñada para datos a los que se accede aproximadamente una vez al mes (backups mensuales)." },
+                    { text: "Coldline Storage.", correct: false, rationale: "Diseñada para datos a los que se accede una vez al trimestre (cada 90 días). Archive es más barato para 7 años." }
+                ]
+            },
+            {
+                q: "Estás diseñando una arquitectura basada en eventos. Necesitas una solución 'serverless' que ejecute un pequeño fragmento de código (snippet) cada vez que un usuario sube una imagen a un bucket de Cloud Storage para generar una miniatura. No quieres gestionar contenedores ni servidores. ¿Qué servicio es el más adecuado?",
+                options: [
+                    { text: "Cloud Run functions (antes Cloud Functions).", correct: true, rationale: "Es una plataforma FaaS (Function as a Service) ideal para ejecutar código de propósito único ('glue code') en respuesta a eventos de la nube (como `storage.object.finalize`) sin gestionar infraestructura ni contenedores complejos." },
+                    { text: "Cloud Run.", correct: false, rationale: "Aunque es serverless, Cloud Run se basa en contenedores Docker completos. Si bien puede hacerlo, para 'pequeños snippets de código' activados por eventos simples, Functions es la respuesta canónica por simplicidad." },
+                    { text: "Dataflow.", correct: false, rationale: "Es un servicio para procesamiento de datos masivos (ETL) y pipelines complejos, excesivo para una simple función de redimensionado de imagen." },
+                    { text: "Compute Engine.", correct: false, rationale: "Es IaaS. Requeriría configurar una VM, el SO, un servidor web para escuchar eventos, etc. Mucha carga operativa." }
+                ]
+            },
+            {
+                q: "Tu aplicación de comercio electrónico global necesita una base de datos relacional (SQL) que ofrezca consistencia fuerte y alta disponibilidad a nivel mundial. La base de datos debe escalar horizontalmente tanto para lecturas como para escrituras para soportar millones de transacciones por segundo en múltiples regiones. ¿Qué servicio de base de datos de Google Cloud eliges?",
+                options: [
+                    { text: "Cloud Spanner.", correct: true, rationale: "Es la única base de datos totalmente gestionada que combina la estructura relacional (SQL, ACID, esquemas) con la escalabilidad horizontal y distribución global de una base de datos NoSQL." },
+                    { text: "Cloud SQL.", correct: false, rationale: "Es un servicio regional. Aunque soporta réplicas de lectura globales, la escritura no escala horizontalmente a nivel global (tiene un nodo primario único en una región)." },
+                    { text: "BigQuery.", correct: false, rationale: "Es un Data Warehouse para análisis (OLAP), no una base de datos transaccional (OLTP) para una aplicación de comercio electrónico en tiempo real." },
+                    { text: "Cloud Bigtable.", correct: false, rationale: "Es una base de datos NoSQL wide-column. Ofrece gran escalabilidad, pero no ofrece semántica relacional (SQL) ni transacciones ACID globales complejas nativamente como Spanner." }
+                ]
+            },
+            {
+                q: "Un equipo de desarrollo te entrega una aplicación empaquetada en un contenedor Docker. Te piden desplegarla en un entorno de producción que escale automáticamente a cero cuando no haya tráfico para ahorrar costos, y que no requiera administración de clústeres ni parches de seguridad del sistema operativo. ¿Qué servicio eliges?",
+                options: [
+                    { text: "Cloud Run.", correct: true, rationale: "Plataforma Serverless para contenedores. Abstrae toda la infraestructura, cobra solo por el tiempo de CPU usado durante la petición y escala a cero automáticamente." },
+                    { text: "Google Kubernetes Engine (GKE).", correct: false, rationale: "Requiere la gestión de un clúster (incluso en Autopilot hay conceptos de K8s). No escala a cero costo total tan fácilmente para una sola app pequeña." },
+                    { text: "Compute Engine.", correct: false, rationale: "IaaS. Tienes que gestionar la VM, instalar Docker, actualizar el SO y pagar mientras la VM esté encendida (no escala a cero)." },
+                    { text: "App Engine Flexible.", correct: false, rationale: "Aunque usa contenedores, siempre mantiene al menos una instancia ejecutándose para comprobaciones de estado, por lo que no escala a cero costo y tiene tiempos de arranque más lentos." }
+                ]
+            },
+            {
+                q: "Cymbal Superstore tiene un proceso de análisis de datos que se ejecuta todas las noches y toma aproximadamente 3 horas. El proceso es 'stateless' y tolerante a fallos (si se interrumpe, puede reiniciarse sin problemas). Tu gerente te pide reducir los costos de computación de este proceso tanto como sea posible. ¿Qué tipo de instancia de Compute Engine deberías usar?",
+                options: [
+                    { text: "Instancias Spot (o Preemptible).", correct: true, rationale: "Las instancias Spot son capacidad sobrante de Google que se ofrece con descuentos de hasta el 91%. Google puede interrumpirlas en cualquier momento, lo cual es aceptable para procesos tolerantes a fallos." },
+                    { text: "Instancias E2 Standard.", correct: false, rationale: "Son instancias bajo demanda con precio estándar y disponibilidad garantizada. Son más caras que las Spot." },
+                    { text: "Instancias N2 High-CPU.", correct: false, rationale: "Son instancias optimizadas para computación, más costosas que las de propósito general y mucho más que las Spot." },
+                    { text: "Nodos de un solo inquilino (Sole-tenant).", correct: false, rationale: "Implica reservar un servidor físico completo. Es la opción más costosa, utilizada para cumplimiento de licencias (BYOL) o aislamiento estricto." }
+                ]
+            },
+            {
+                q: "Tu equipo ha decidido adoptar la 'Infraestructura como Código' (IaC) para gestionar los recursos de Google Cloud de forma reproducible. Han elegido Terraform como herramienta estándar. ¿Cuál es la secuencia correcta de comandos para inicializar el directorio, previsualizar los cambios y aplicar la configuración?",
+                options: [
+                    { text: "terraform init, terraform plan, terraform apply.", correct: true, rationale: "Flujo estándar: 'init' descarga los plugins del proveedor; 'plan' compara el estado actual con el código y muestra qué pasará; 'apply' ejecuta los cambios en la nube." },
+                    { text: "terraform start, terraform run, terraform stop.", correct: false, rationale: "Estos comandos no existen en la CLI de Terraform." },
+                    { text: "gcloud deployment-manager create, update, delete.", correct: false, rationale: "Estos son comandos para 'Cloud Deployment Manager', la herramienta nativa de Google, no para Terraform." },
+                    { text: "terraform build, terraform compile, terraform deploy.", correct: false, rationale: "Terminología incorrecta, parece más un flujo de compilación de software tradicional que de Terraform." }
+                ]
+            },
+            {
+                q: "Estás configurando una red para una aplicación distribuida. Tienes servidores de backend en la 'subred-a' (us-central1) y servidores de frontend en la 'subred-b' (europe-west1), ambos dentro de la misma red VPC llamada 'vpc-global'. Necesitas que los servidores se comuniquen entre sí utilizando direcciones IP privadas. ¿Qué configuración adicional de red necesitas?",
+                options: [
+                    { text: "Ninguna, la comunicación es posible por defecto.", correct: true, rationale: "Las VPC de Google Cloud son globales. Todas las subredes dentro de una misma VPC tienen rutas predeterminadas para comunicarse entre sí mediante IPs internas, independientemente de la región en la que estén." },
+                    { text: "Configurar Cloud VPN entre las regiones.", correct: false, rationale: "VPN se usa para conectar redes *externas* o VPCs *distintas*, no subredes dentro de la misma VPC." },
+                    { text: "Configurar VPC Network Peering.", correct: false, rationale: "Peering conecta dos recursos VPC *diferentes*. Aquí ambas subredes están en la misma VPC." },
+                    { text: "Configurar Cloud NAT.", correct: false, rationale: "NAT se usa para permitir que las instancias privadas salgan a *Internet*, no para tráfico interno este-oeste." }
+                ]
+            },
+            {
+                q: "Tu empresa requiere una conexión dedicada y privada entre su centro de datos on-premise y Google Cloud para transferir grandes volúmenes de datos sensibles. La política de seguridad prohíbe terminantemente que este tráfico pase a través de la internet pública. ¿Qué solución de conectividad híbrida debes implementar?",
+                options: [
+                    { text: "Cloud Interconnect (Dedicated).", correct: true, rationale: "Proporciona una conexión física directa (fibra óptica) entre la red del cliente y la de Google, garantizando ancho de banda, SLA y evitando completamente la internet pública." },
+                    { text: "Cloud VPN.", correct: false, rationale: "Establece un túnel encriptado (IPsec), pero el transporte se realiza a través de la internet pública, violando el requisito de seguridad." },
+                    { text: "Peering Directo.", correct: false, rationale: "Conecta redes, pero está diseñado para acceder a servicios públicos de Google (YouTube, APIs) y no proporciona acceso directo a las IPs privadas (RFC 1918) de la VPC de forma nativa empresarial." },
+                    { text: "Cloud Router.", correct: false, rationale: "Es un componente lógico que gestiona el enrutamiento BGP dinámico *sobre* un túnel VPN o Interconnect, no es la conexión física en sí misma." }
+                ]
+            },
+            {
+                q: "Eres el propietario ('Project Owner') de un proyecto recién creado llamado 'mi-proyecto-dev'. Intentas habilitar la API de Compute Engine, pero recibes un error indicando que no hay una cuenta de facturación vinculada. Intentas vincular el proyecto a la cuenta de facturación corporativa 'Billing-Corp', pero la opción aparece deshabilitada. ¿Qué permiso te falta?",
+                options: [
+                    { text: "Billing Account User en la cuenta 'Billing-Corp'.", correct: true, rationale: "Tener control sobre el Proyecto (Owner) no implica tener control sobre el dinero. Necesitas un permiso específico en el recurso 'Cuenta de Facturación' (Billing Account) para poder gastar sus fondos." },
+                    { text: "Organization Administrator.", correct: false, rationale: "Otorga control sobre la jerarquía, pero no necesariamente permiso de uso ('User') sobre una cuenta de facturación específica si no se ha otorgado explícitamente." },
+                    { text: "Project Billing Manager.", correct: false, rationale: "Este rol te permite gestionar la facturación *dentro del proyecto* (desvincular, ver costos), pero necesitas el permiso en la *Cuenta de Facturación* externa para poder asociarla inicialmente." },
+                    { text: "Compute Admin.", correct: false, rationale: "Este rol es para gestionar VMs, no tiene relación con la asociación de cuentas de facturación." }
+                ]
+            },
+            {
+                q: "Estás diseñando un sitio web de medios que servirá imágenes de alta resolución y archivos CSS estáticos a usuarios distribuidos globalmente. La experiencia del usuario depende de una latencia muy baja al cargar estos recursos. ¿Qué configuración de Cloud Storage es la más adecuada?",
+                options: [
+                    { text: "Crear un bucket Multi-Regional.", correct: true, rationale: "Los buckets multiregionales replican los datos en una amplia zona geográfica (ej. todo Estados Unidos). Google sirve el contenido desde el centro de datos más cercano al usuario, mejorando la disponibilidad y la latencia de descarga." },
+                    { text: "Crear un bucket Regional.", correct: false, rationale: "Almacena los datos en una sola región específica (ej. us-east1). Los usuarios en Asia o Europa experimentarían mayor latencia." },
+                    { text: "Usar la clase de almacenamiento Nearline.", correct: false, rationale: "'Nearline' es una clase de almacenamiento para datos de acceso poco frecuente (backup mensual) y tiene costos por recuperación/lectura, lo cual es malo para un sitio web." },
+                    { text: "Usar Discos Persistentes (Persistent Disk) en un servidor web.", correct: false, rationale: "Los discos están vinculados a una zona y una VM. No son una solución de almacenamiento de objetos distribuida globalmente para servir contenido web estático de forma nativa." }
+                ]
+            },
+            {
+                q: "El gerente de seguridad te contacta porque una máquina virtual crítica desapareció ayer por la noche. Necesitas investigar qué usuario específico realizó la acción de borrado y a qué hora exacta ocurrió. ¿Qué herramienta de observabilidad debes usar?",
+                options: [
+                    { text: "Cloud Logging (Admin Activity Audit Logs).", correct: true, rationale: "Los logs de actividad administrativa registran todas las llamadas a la API que modifican la configuración o metadatos de los recursos. Contienen el 'quién' (identidad), 'qué' (método: instances.delete) y 'cuándo'." },
+                    { text: "Cloud Monitoring.", correct: false, rationale: "Monitorea métricas de rendimiento (uso de CPU, red). Si la VM se borra, las métricas se detienen, pero no te dice quién ejecutó la acción." },
+                    { text: "VPC Flow Logs.", correct: false, rationale: "Registra el tráfico de red (paquetes IP) dentro de la VPC. No registra acciones administrativas de la consola o API." },
+                    { text: "Error Reporting.", correct: false, rationale: "Agrupa y notifica errores de código (stack traces) que ocurren dentro de las aplicaciones, no cambios de infraestructura." }
+                ]
+            },
+            {
+                q: "Tu organización quiere imponer una regla estricta: 'Ningún desarrollador puede crear una instancia de VM con una dirección IP externa (pública)'. Quieres que esta restricción sea preventiva, es decir, que la solicitud de creación falle si intenta asignar una IP pública. ¿Qué herramienta utilizas?",
+                options: [
+                    { text: "Organization Policy Service.", correct: true, rationale: "Permite definir restricciones (constraints) sobre los recursos a nivel de organización, carpeta o proyecto. La restricción 'compute.vmExternalIpAccess' impide específicamente la creación de VMs con IPs externas." },
+                    { text: "Reglas de Firewall de VPC.", correct: false, rationale: "Un firewall puede bloquear el *tráfico* a la IP, pero no impide que la IP se *asigne* y se cobre. Es una medida de red, no de configuración de recursos." },
+                    { text: "IAM Roles.", correct: false, rationale: "IAM controla quién puede crear VMs, pero no permite configurar granularmente 'puedes crear VM pero sin IP pública' de forma sencilla sin condiciones complejas." },
+                    { text: "Cloud Audit Logs.", correct: false, rationale: "Los logs registran la acción después de que ocurre (detective), no la previenen (preventiva)." }
+                ]
+            },
+            {
+                q: "Has desplegado una aplicación web en un clúster de Google Kubernetes Engine (GKE). Ahora necesitas exponer este despliegue a internet para que reciba tráfico de usuarios. Quieres que Google aprovisione automáticamente una dirección IP externa estable y balancee la carga. ¿Qué tipo de Servicio de Kubernetes debes definir?",
+                options: [
+                    { text: "Service de tipo LoadBalancer.", correct: true, rationale: "En GKE, este tipo de servicio activa el controlador de la nube para aprovisionar un Balanceador de Carga de Red (passthrough) o HTTP(S) externo real de Google Cloud con una IP pública." },
+                    { text: "Service de tipo NodePort.", correct: false, rationale: "Abre un puerto en la IP de cada nodo. No proporciona una IP única estable ni balanceo de carga externo gestionado para producción masiva." },
+                    { text: "Service de tipo ClusterIP.", correct: false, rationale: "Es el servicio por defecto. Solo otorga una IP interna accesible desde *dentro* del clúster. No expone la app a internet." },
+                    { text: "Deployment con 'hostNetwork: true'.", correct: false, rationale: "Mala práctica de seguridad y gestión de puertos. No es un objeto 'Service'." }
+                ]
+            },
+            {
+                q: "Estás en la fase de planificación de un nuevo proyecto y tu jefe te pide una estimación aproximada de cuánto costaría ejecutar la arquitectura propuesta (20 VMs, 5 TB de almacenamiento, 1 Load Balancer) mensualmente. ¿Qué herramienta pública de Google debes utilizar?",
+                options: [
+                    { text: "Google Cloud Pricing Calculator.", correct: true, rationale: "Es una herramienta web pública que permite seleccionar productos y parámetros de uso para obtener una estimación de costos antes de crear cualquier recurso." },
+                    { text: "Informes de Facturación (Billing Reports).", correct: false, rationale: "Muestran los costos históricos y actuales de recursos que *ya existen*. No sirven para estimar arquitecturas hipotéticas." },
+                    { text: "Tabla de costos en BigQuery.", correct: false, rationale: "Requiere exportar datos de facturación real existentes a BigQuery para análisis detallado." },
+                    { text: "Budgets API.", correct: false, rationale: "Se usa para establecer presupuestos y alertas sobre el gasto real, no para calcular precios de catálogo." }
+                ]
+            },
+            {
+                q: "Necesitas instalar un agente de monitoreo personalizado en todas tus máquinas virtuales de Compute Engine. Quieres que este agente se instale y configure automáticamente cada vez que se inicie una nueva instancia o se reinicie una existente, sin intervención manual. ¿Cuál es la mejor manera de lograrlo?",
+                options: [
+                    { text: "Añadir un script de instalación al metadato 'startup-script'.", correct: true, rationale: "Compute Engine busca la clave 'startup-script' en los metadatos de la instancia y ejecuta su contenido como root en cada arranque. Es la forma estándar de 'bootstrapping'." },
+                    { text: "Configurar un cron job manualmente en cada VM.", correct: false, rationale: "No es escalable ni automático para nuevas instancias. Requiere acceso SSH manual." },
+                    { text: "Usar Cloud Functions para conectarse por SSH e instalarlo.", correct: false, rationale: "Complejo e inseguro. Gestionar claves SSH y conexiones desde una función es un anti-patrón para configuración de inicio." },
+                    { text: "Crear una imagen personalizada (Golden Image).", correct: false, rationale: "Válido, pero menos flexible. Si cambia el agente, tienes que recrear la imagen de todo el disco. El startup-script permite cambios rápidos en la configuración." }
+                ]
+            },
+            {
+                q: "Un desarrollador te pide ayuda para depurar un Pod que está fallando en un clúster de GKE. Necesita ver la salida estándar (stdout) de la aplicación para entender el error. ¿Qué comando de `kubectl` le indicas que ejecute desde Cloud Shell?",
+                options: [
+                    { text: "kubectl logs [POD_NAME]", correct: true, rationale: "Este comando consulta al API server, que a su vez recupera los logs del contenedor desde el nodo correspondiente. Es la forma estándar de ver logs en K8s." },
+                    { text: "gcloud logging read", correct: false, rationale: "Esto consulta Cloud Logging. Aunque los logs están ahí, la sintaxis de filtro es más compleja y tiene latencia de ingestión. `kubectl logs` es inmediato para desarrollo." },
+                    { text: "kubectl get pods", correct: false, rationale: "Este comando lista los pods y muestra su estado (ej. CrashLoopBackOff), pero no muestra el contenido de los logs de error." },
+                    { text: "ssh al nodo y buscar en /var/log", correct: false, rationale: "Ineficiente. En un clúster con muchos nodos, encontrar dónde corre el pod y el archivo de log específico es difícil y poco práctico." }
+                ]
+            },
+            {
+                q: "Tu empresa tiene tres entornos: Desarrollo, Pruebas y Producción. Quieres asegurar el aislamiento total entre ellos, de modo que un error de configuración o un problema de seguridad en Desarrollo no afecte a Producción, y que cada entorno tenga su propia factura separada. ¿Cuál es la mejor práctica?",
+                options: [
+                    { text: "Crear un Proyecto de Google Cloud separado para cada entorno.", correct: true, rationale: "El Proyecto es el límite de confianza natural en GCP. Aísla recursos, permisos IAM, cuotas y permite asociar cada proyecto a cuentas de facturación distintas si fuera necesario." },
+                    { text: "Usar diferentes redes VPC dentro del mismo proyecto.", correct: false, rationale: "Aísla la red, pero comparten los mismos administradores (Project Owners) y la misma factura. Un admin podría borrar recursos de Prod por error." },
+                    { text: "Usar Etiquetas (Labels) para diferenciar los recursos.", correct: false, rationale: "Las etiquetas son para organización lógica y reporte de costos, no ofrecen aislamiento de seguridad ni operativo." },
+                    { text: "Usar Namespaces de Kubernetes.", correct: false, rationale: "Ofrece aislamiento lógico dentro de un clúster, pero no separa la infraestructura subyacente, ni la facturación de nube, ni los permisos a nivel de proyecto." }
+                ]
+            },
+            {
+                q: "Tienes un Grupo de Instancias Gestionado (MIG) que sirve una aplicación web intensiva en cálculos matemáticos. Observas que cuando la carga aumenta, la aplicación se vuelve lenta porque el procesador se satura. ¿Qué métrica deberías usar para configurar el autoescalado (Autoscaler)?",
+                options: [
+                    { text: "Utilización de CPU (CPU Utilization).", correct: true, rationale: "Dado que el cuello de botella es el procesamiento ('intensiva en cálculos'), escalar basándose en el porcentaje de uso de CPU es la estrategia directa para mantener el rendimiento." },
+                    { text: "Capacidad de servicio del Balanceador de Carga (RPS).", correct: false, rationale: "Sería válido si el cuello de botella fuera el número de conexiones, pero el enunciado especifica que es un problema de CPU." },
+                    { text: "Uso de disco (Disk Utilization).", correct: false, rationale: "El espacio en disco no suele correlacionarse con la carga transaccional momentánea de una aplicación web de cálculo." },
+                    { text: "Verificación de estado (Uptime Check).", correct: false, rationale: "Esto es binario (funciona/no funciona). Sirve para auto-reparación (reemplazar instancia dañada), no para auto-escalado (añadir más capacidad)." }
+                ]
+            },
+            {
+                q: "Estás desarrollando una aplicación móvil que necesita almacenar perfiles de usuario y preferencias en formato JSON. La aplicación requiere sincronización en tiempo real y debe escalar automáticamente para soportar millones de usuarios. ¿Qué base de datos NoSQL eliges?",
+                options: [
+                    { text: "Firestore.", correct: true, rationale: "Es una base de datos de documentos NoSQL flexible, escalable y serverless. Ofrece capacidades nativas de sincronización en tiempo real y soporte offline para móviles/web." },
+                    { text: "BigQuery.", correct: false, rationale: "Es para análisis de datos masivos (OLAP), no para servir perfiles transaccionales a una app móvil en tiempo real." },
+                    { text: "Cloud Storage.", correct: false, rationale: "Almacena objetos (archivos), no es una base de datos para consultar campos específicos dentro de un JSON eficientemente." },
+                    { text: "Memorystore.", correct: false, rationale: "Es una caché en memoria (Redis/Memcached). Los datos son volátiles; no es adecuada como base de datos primaria persistente de perfiles." }
+                ]
+            },
+            {
+                q: "Tienes un bucket de Cloud Storage donde los usuarios suben facturas en PDF. Quieres que, inmediatamente después de que se suba un archivo, se dispare un proceso automático para extraer el texto y guardarlo en una base de datos. ¿Qué arquitectura 'event-driven' es la más eficiente?",
+                options: [
+                    { text: "Configurar una Cloud Function con un disparador de evento 'google.storage.object.finalize'.", correct: true, rationale: "La función se ejecuta automáticamente solo cuando ocurre el evento de 'finalización de carga', procesa el archivo y termina. Es eficiente y serverless." },
+                    { text: "Crear un script en una VM que liste el contenido del bucket cada minuto (polling).", correct: false, rationale: "Ineficiente. Gasta recursos constantemente aunque no haya archivos nuevos y tiene retraso (latencia) entre la subida y el proceso." },
+                    { text: "Usar App Engine para servir una web de subida.", correct: false, rationale: "Esto maneja la subida, pero la pregunta es sobre reaccionar al evento de almacenamiento. Cloud Functions es más directo para triggers de infraestructura." },
+                    { text: "Configurar Cloud Logging para enviar un email.", correct: false, rationale: "Logging registra el evento, pero no tiene capacidad de cómputo para abrir el PDF y procesarlo." }
+                ]
+            },
+            {
+                q: "Acabas de instalar el SDK de Google Cloud en tu computadora portátil. ¿Cuál es el primer comando que debes ejecutar para autenticarte con tu cuenta de usuario y configurar el proyecto y la zona predeterminados?",
+                options: [
+                    { text: "gcloud init", correct: true, rationale: "Este comando inicia un asistente interactivo que te guía por el proceso de login (OAuth), selección de proyecto y configuración de zona/región por defecto." },
+                    { text: "gcloud auth activate-service-account", correct: false, rationale: "Este comando se usa para autenticar cuentas de servicio mediante un archivo de claves JSON, no para usuarios humanos." },
+                    { text: "gcloud config set project", correct: false, rationale: "Este comando configura el proyecto, pero fallará si no te has autenticado previamente." },
+                    { text: "gcloud start", correct: false, rationale: "Este comando no existe en el SDK de Cloud." }
+                ]
+            },
+            {
+                q: "Tu equipo de analítica necesita ejecutar consultas SQL complejas sobre un conjunto de datos de 5 Petabytes. No quieren administrar servidores, ni índices, ni clústeres. Solo quieren cargar datos y consultar. ¿Qué servicio usas?",
+                options: [
+                    { text: "BigQuery.", correct: true, rationale: "Es el Data Warehouse serverless de Google. Maneja petabytes de datos, escala automáticamente y permite usar SQL estándar sin gestionar infraestructura." },
+                    { text: "Cloud SQL.", correct: false, rationale: "Es para cargas de trabajo transaccionales tradicionales. No escala bien a petabytes y requiere gestión de instancias y almacenamiento." },
+                    { text: "Dataproc.", correct: false, rationale: "Es Hadoop/Spark gestionado. Requiere configurar y gestionar clústeres de servidores, lo cual el equipo quiere evitar." },
+                    { text: "Cloud Spanner.", correct: false, rationale: "Es excelente para transacciones globales, pero es mucho más costoso y menos optimizado para cargas de trabajo puramente analíticas (OLAP) masivas que BigQuery." }
+                ]
+            },
+            {
+                q: "Por razones de seguridad, quieres permitir el acceso SSH (puerto 22) a tus instancias de VM *únicamente* desde el rango de direcciones IP de tu oficina corporativa (203.0.113.0/24). ¿Qué recurso debes configurar?",
+                options: [
+                    { text: "Una regla de Firewall de VPC (Ingress).", correct: true, rationale: "Los firewalls de VPC controlan el tráfico entrante y saliente. Puedes definir una regla de entrada que permita el puerto 22 solo si la fuente coincide con el rango IP de tu oficina." },
+                    { text: "Roles de IAM.", correct: false, rationale: "IAM controla la autenticación (quién eres), no el acceso a nivel de red (desde qué IP vienes). No puede filtrar puertos." },
+                    { text: "Cloud NAT.", correct: false, rationale: "Cloud NAT gestiona la salida a internet para instancias privadas, no controla quién se conecta a ellas desde fuera." },
+                    { text: "Listas de control de acceso (ACL) de subred.", correct: false, rationale: "En GCP, el filtrado se hace principalmente mediante Reglas de Firewall globales o regionales, no ACLs de subred al estilo AWS (NACL)." }
+                ]
+            },
+            {
+                q: "Google ha programado un mantenimiento de infraestructura que requiere actualizar el hardware físico donde corre tu base de datos crítica en Compute Engine. No puedes permitirte ningún tiempo de inactividad (downtime). ¿Qué característica de Compute Engine te protege?",
+                options: [
+                    { text: "Live Migration (Migración en vivo).", correct: true, rationale: "Es una capacidad diferenciadora de GCP. Mueve tu instancia en ejecución de un host físico a otro sin reiniciarla y con un impacto imperceptible en el rendimiento." },
+                    { text: "Reinicio automático (Automatic Restart).", correct: false, rationale: "Esta función reinicia la VM si falla o el host muere. Implica un apagado y encendido, lo que causa downtime." },
+                    { text: "VMs Preemptible.", correct: false, rationale: "Las VMs Preemptible NO soportan Live Migration. Ante un mantenimiento, Google las termina (apaga)." },
+                    { text: "Snapshots de disco.", correct: false, rationale: "Son copias de seguridad. No mantienen la aplicación corriendo durante el mantenimiento." }
+                ]
+            },
+            {
+                q: "Un proveedor externo necesita subir un archivo de datos grande a uno de tus buckets privados de Cloud Storage. No quieres crearle una cuenta de Google ni darle acceso permanente. ¿Qué mecanismo le proporcionas?",
+                options: [
+                    { text: "Una URL firmada (Signed URL) con el método PUT.", correct: true, rationale: "Generas un enlace que contiene una firma criptográfica y una expiración. Cualquiera con el enlace puede subir (PUT) un archivo sin autenticarse con Google." },
+                    { text: "Hacer el bucket público (allUsers).", correct: false, rationale: "Peligroso. Permitiría que cualquiera en internet suba o lea archivos." },
+                    { text: "Crear una Service Account y enviar la clave JSON por email.", correct: false, rationale: "Mala práctica. Las claves son credenciales de larga duración y difíciles de gestionar/revocar con externos." },
+                    { text: "Configurar una VPN con el proveedor.", correct: false, rationale: "Excesivo y costoso para una tarea puntual de subir un archivo." }
+                ]
+            },
+            {
+                q: "Estás administrando un clúster de GKE Standard. Quieres reducir la carga operativa asegurándote de que los nodos (VMs) se actualicen automáticamente a la última versión estable de Kubernetes cuando Google la libere. ¿Qué configuración habilitas en el Node Pool?",
+                options: [
+                    { text: "Auto-upgrade.", correct: true, rationale: "Esta función actualiza automáticamente la versión de Kubernetes en los nodos, manteniéndolos sincronizados con el plano de control." },
+                    { text: "Auto-repair.", correct: false, rationale: "Detecta nodos en mal estado (unhealthy) y los recrea, pero no cambia su versión de software." },
+                    { text: "Cluster Autoscaler.", correct: false, rationale: "Añade o quita nodos según la demanda de recursos, no gestiona versiones." },
+                    { text: "Hacerlo manualmente durante ventanas de mantenimiento.", correct: false, rationale: "No cumple con el requisito de hacerlo 'automáticamente'." }
+                ]
+            },
+            {
+                q: "Has desplegado una nueva versión de tu aplicación en App Engine. Antes de migrar todo el tráfico, quieres realizar una prueba 'Canary' enviando solo el 1% de los usuarios a la nueva versión para verificar errores. ¿Qué usas?",
+                options: [
+                    { text: "Traffic Splitting.", correct: true, rationale: "Es una característica nativa de App Engine que permite dividir el tráfico entrante entre diferentes versiones desplegadas (ej. 99% a v1, 1% a v2) basándose en la IP o Cookie." },
+                    { text: "Configuración de DNS.", correct: false, rationale: "El DNS no permite una granularidad precisa del 1% ni un control fácil de reversión." },
+                    { text: "Migrate Traffic.", correct: false, rationale: "Esta opción mueve el 100% del tráfico de una versión a otra." },
+                    { text: "Reglas de Firewall.", correct: false, rationale: "El firewall bloquea o permite tráfico, no lo distribuye entre versiones de aplicación." }
+                ]
+            },
+            {
+                q: "Necesitas desplegar una base de datos PostgreSQL en Cloud SQL para una aplicación crítica. El requisito de negocio (SLA) exige que la base de datos siga funcionando automáticamente si falla una zona completa de Google Cloud. ¿Qué arquitectura despliegas?",
+                options: [
+                    { text: "Instancia con Alta Disponibilidad (HA) regional.", correct: true, rationale: "Crea una instancia primaria en una zona y una instancia en espera (standby) sincronizada en otra zona. Si la zona primaria falla, Cloud SQL hace un failover automático a la standby." },
+                    { text: "Instancia Zonal (Single Zone).", correct: false, rationale: "Si la zona falla, la base de datos queda inaccesible. No cumple el requisito." },
+                    { text: "Réplicas de lectura (Read Replicas).", correct: false, rationale: "Las réplicas son para escalar lecturas. Aunque se pueden promover manualmente, no ofrecen failover automático sincrónico para HA por defecto." },
+                    { text: "Backups automáticos.", correct: false, rationale: "Restaurar un backup toma tiempo (RTO alto) y no es una solución de continuidad automática ante fallos." }
+                ]
+            },
+            {
+                q: "Los usuarios reportan errores '500 Internal Server Error' aleatorios en tu aplicación web. Necesitas ver el detalle de estos errores (stack traces) de forma agrupada para identificar cuál es el problema más frecuente en el código. ¿Qué herramienta de la suite de Operaciones usas?",
+                options: [
+                    { text: "Cloud Error Reporting.", correct: true, rationale: "Analiza los logs en busca de excepciones y stack traces, los agrupa por causa raíz y notifica cuando ocurren nuevos errores." },
+                    { text: "Cloud Trace.", correct: false, rationale: "Rastrea la latencia de las solicitudes a través de los microservicios (cuánto tarda cada paso), no el contenido de los errores." },
+                    { text: "Cloud Profiler.", correct: false, rationale: "Analiza el consumo de recursos (CPU/Memoria) de las funciones del código." },
+                    { text: "Cloud Monitoring.", correct: false, rationale: "Muestra métricas numéricas (ej. tasa de errores 5xx), pero no el detalle del código (stack trace)." }
+                ]
+            },
+            {
+                q: "Tienes dos redes VPC independientes en el mismo proyecto: 'vpc-finanzas' y 'vpc-rh'. Necesitas que las aplicaciones en ambas redes se comuniquen entre sí utilizando sus direcciones IP internas privadas. ¿Cuál es la forma más eficiente de conectarlas?",
+                options: [
+                    { text: "VPC Network Peering.", correct: true, rationale: "Permite conectar dos redes VPC (en el mismo o distintos proyectos) para que funcionen como una sola red lógica, con baja latencia y sin usar IPs públicas." },
+                    { text: "Cloud VPN.", correct: false, rationale: "Añade sobrecarga de encriptación y ancho de banda limitado. Es innecesario para conectar redes dentro de la infraestructura de Google." },
+                    { text: "IPs Externas.", correct: false, rationale: "Implica salir a internet y volver a entrar, lo cual es inseguro y añade latencia." },
+                    { text: "Shared VPC.", correct: false, rationale: "Shared VPC permite compartir una *sola* red entre varios proyectos. No conecta dos redes que *ya existen* independientemente." }
+                ]
+            },
+            {
+                q: "Tu equipo de operaciones está automatizando la creación de recursos. Necesitan el comando exacto de `gcloud` para crear un nuevo bucket de almacenamiento llamado 'project-assets' en la región 'us-west1' con clase Standard. ¿Cuál es?",
+                options: [
+                    { text: "gcloud storage buckets create gs://project-assets --location=us-west1 --default-storage-class=STANDARD", correct: true, rationale: "Esta es la sintaxis moderna y correcta del grupo de comandos `gcloud storage`." },
+                    { text: "gcloud compute buckets create gs://project-assets ...", correct: false, rationale: "El grupo `compute` es para VMs, no para almacenamiento." },
+                    { text: "gcloud make bucket gs://project-assets ...", correct: false, rationale: "Comando inventado." },
+                    { text: "gsutil create gs://project-assets ...", correct: false, rationale: "La sintaxis antigua de gsutil era `gsutil mb` (make bucket), no `create`. Además, se prefiere `gcloud storage` hoy en día." }
+                ]
+            },
+            {
+                q: "Para cumplir con las políticas de retención de datos, necesitas que cualquier objeto subido a tu bucket 'logs-temporales' se elimine automáticamente después de 30 días. No quieres escribir scripts para esto. ¿Qué configuras?",
+                options: [
+                    { text: "Object Lifecycle Management (Gestión del ciclo de vida).", correct: true, rationale: "Permite definir reglas declarativas (ej. Si Edad > 30 días -> Acción: Borrar) que Google ejecuta automáticamente." },
+                    { text: "Cloud Functions.", correct: false, rationale: "Podrías programarlo, pero añade complejidad de mantenimiento innecesaria cuando existe una función nativa." },
+                    { text: "Borrar y recrear el bucket cada mes.", correct: false, rationale: "Destructivo e impráctico, borraría también los logs recientes." },
+                    { text: "Un trabajo cron en Compute Engine.", correct: false, rationale: "Requiere mantener un servidor solo para borrar archivos. Ineficiente." }
+                ]
+            },
+            {
+                q: "Un analista de datos ha subido un archivo CSV masivo a Cloud Storage. Quiere ejecutar consultas SQL sobre este archivo para explorar su contenido rápidamente antes de decidir si cargarlo en el Data Warehouse. ¿Qué funcionalidad de BigQuery le recomiendas?",
+                options: [
+                    { text: "Crear una Tabla Externa (Federated Table).", correct: true, rationale: "Permite definir un esquema de tabla en BigQuery que apunta a los datos en GCS. Las consultas leen directamente el archivo CSV sin necesidad de importarlo/duplicarlo." },
+                    { text: "Ejecutar un 'Load Job'.", correct: false, rationale: "Esto importa los datos a una tabla nativa. El usuario quería explorar *antes* de cargar." },
+                    { text: "Usar Dataflow.", correct: false, rationale: "Es para transformar datos, no para consultas SQL exploratorias rápidas." },
+                    { text: "No es posible consultar datos fuera de BigQuery.", correct: false, rationale: "Falso. BigQuery soporta fuentes de datos externas." }
+                ]
+            },
+            {
+                q: "Tienes un clúster de servidores privados en una subred sin direcciones IP públicas. Estos servidores necesitan descargar parches de seguridad desde los repositorios de Ubuntu en internet. ¿Cómo les das acceso de salida sin exponerlos a conexiones entrantes?",
+                options: [
+                    { text: "Configurar Cloud NAT en la subred.", correct: true, rationale: "Cloud NAT proporciona traducción de direcciones de red para salida. Las instancias usan una IP externa compartida para salir, pero nadie puede iniciar conexiones hacia ellas desde fuera." },
+                    { text: "Habilitar 'Private Google Access'.", correct: false, rationale: "Esto permite acceso a las APIs de Google (ej. Cloud Storage) desde IPs privadas, pero no da acceso a internet general (repositorios de Ubuntu)." },
+                    { text: "Configurar VPC Peering.", correct: false, rationale: "No da acceso a internet." },
+                    { text: "Asignar IPs externas efímeras.", correct: false, rationale: "Viola el requisito de seguridad, ya que expondría los servidores a internet (aunque haya firewall, es superficie de ataque)." }
+                ]
+            },
+            {
+                q: "Estás trabajando desde una computadora pública y necesitas acceder urgentemente a una de tus instancias de VM por SSH para reiniciar un servicio. No tienes claves SSH configuradas ni el SDK instalado en esa máquina. ¿Qué haces?",
+                options: [
+                    { text: "Usar el botón 'SSH' en la Consola de Google Cloud.", correct: true, rationale: "Esta función abre una terminal SSH directamente en el navegador web. Google gestiona temporalmente las claves y la conexión de forma segura." },
+                    { text: "No se puede acceder sin claves previas.", correct: false, rationale: "Falso. La consola gestiona claves efímeras." },
+                    { text: "Usar RDP.", correct: false, rationale: "RDP es para escritorio remoto de Windows, no para SSH (Linux)." },
+                    { text: "Usar Telnet.", correct: false, rationale: "Inseguro, obsoleto y generalmente deshabilitado." }
+                ]
+            },
+            {
+                q: "Necesitas obtener una lista de todos los buckets de almacenamiento en tu proyecto actual para un reporte de inventario. ¿Qué comando ejecutas?",
+                options: [
+                    { text: "gcloud storage buckets list", correct: true, rationale: "Es el comando correcto en la CLI actual." },
+                    { text: "gcloud list buckets", correct: false, rationale: "Sintaxis incorrecta. Falta el grupo de producto." },
+                    { text: "gsutil list", correct: false, rationale: "Incorrecto. El comando de la herramienta legacy gsutil es `gsutil ls`." },
+                    { text: "gcloud buckets show", correct: false, rationale: "Incorrecto. 'Show' suele ser para detalles de un recurso específico, no para listar todos." }
+                ]
+            },
+            {
+                q: "Tu organización maneja datos altamente confidenciales. La política de seguridad exige que ustedes gestionen sus propias claves de encriptación (CMEK) en lugar de usar las claves predeterminadas de Google. ¿Cómo aplicas esto a un nuevo bucket de Cloud Storage?",
+                options: [
+                    { text: "Especificar una clave de Cloud KMS al crear el bucket o configurarla como predeterminada.", correct: true, rationale: "Puedes configurar el bucket para que use una Customer-Managed Encryption Key (CMEK) alojada en Cloud KMS para encriptar automáticamente todos los objetos." },
+                    { text: "Usar CSEK (Customer-Supplied Encryption Keys).", correct: false, rationale: "Con CSEK, el cliente envía la clave cruda con cada petición. No se 'gestiona' en la nube (KMS), sino que la gestiona el cliente totalmente." },
+                    { text: "Cloud Storage siempre usa claves de Google, no se puede cambiar.", correct: false, rationale: "Falso. Soporta CMEK y CSEK." },
+                    { text: "Encriptar los archivos en tu PC antes de subirlos.", correct: false, rationale: "Esto es encriptación del lado del cliente, no una configuración del bucket." }
+                ]
+            },
+            {
+                q: "Creaste una subred con un rango de direcciones IP demasiado pequeño (/28) y ahora te has quedado sin IPs disponibles para nuevas instancias. Quieres solucionar esto sin detener las instancias existentes. ¿Qué haces?",
+                options: [
+                    { text: "Usar el comando para expandir el rango IP de la subred.", correct: true, rationale: "Google Cloud permite expandir el rango CIDR de una subred existente (ej. de /28 a /24) sin recrearla ni afectar a las VMs en ejecución." },
+                    { text: "Borrar la subred y crear una más grande.", correct: false, rationale: "No puedes borrar una subred que tiene recursos activos. Causaría tiempo de inactividad." },
+                    { text: "Añadir un rango de IP secundario.", correct: false, rationale: "Los rangos secundarios se usan para Alias IPs (ej. Pods de GKE), no para las IPs principales de las instancias." },
+                    { text: "No se puede cambiar el tamaño de una subred.", correct: false, rationale: "Falso. Se puede expandir (pero no reducir)." }
+                ]
+            },
+            {
+                q: "Estás configurando un pipeline de CI/CD en Cloud Build para construir imágenes Docker. Notas que el proceso es lento porque descarga todas las dependencias cada vez. ¿Cómo puedes optimizarlo?",
+                options: [
+                    { text: "Usar la opción `--cache-from` en la configuración de Docker para reutilizar capas de construcciones previas.", correct: true, rationale: "Permite a Docker descargar una imagen antigua y usar sus capas cacheadas si no han cambiado, acelerando el build." },
+                    { text: "Aumentar el tamaño de la máquina de Cloud Build.", correct: false, rationale: "Puede ayudar con la compilación, pero no evita la descarga redundante de dependencias si no hay caché." },
+                    { text: "Dejar de usar Docker.", correct: false, rationale: "No es una solución al problema planteado." },
+                    { text: "Guardar las capas en un disco local de la máquina de build.", correct: false, rationale: "Las máquinas de Cloud Build son efímeras; el disco se borra al terminar. Necesitas un registro externo para el caché." }
+                ]
+            },
+            {
+                q: "Necesitas dar acceso a un Científico de Datos para que pueda crear y gestionar clústeres de Dataproc y ejecutar trabajos, pero no quieres que tenga permisos para modificar las reglas de firewall o la configuración de la red VPC. ¿Qué rol le asignas?",
+                options: [
+                    { text: "Dataproc Editor.", correct: true, rationale: "Este rol otorga control total sobre los recursos de Dataproc, pero no incluye permisos amplios de administración de red (Network Admin)." },
+                    { text: "Project Editor.", correct: false, rationale: "Demasiado amplio. Permite modificar casi cualquier recurso del proyecto, incluyendo redes y firewalls." },
+                    { text: "Compute Admin.", correct: false, rationale: "Demasiado amplio. Permite control total sobre todas las VMs y redes." },
+                    { text: "Dataproc Viewer.", correct: false, rationale: "Insuficiente. Solo permite ver, no crear clústeres ni enviar trabajos." }
+                ]
+            },
+            {
+                q: "Has actualizado un objeto 'Secret' en Kubernetes que contiene la contraseña de base de datos. Sin embargo, tu aplicación (que lee esta contraseña como variable de entorno) sigue fallando con credenciales antiguas. ¿Qué debes hacer?",
+                options: [
+                    { text: "Reiniciar los Pods de la aplicación.", correct: true, rationale: "Las variables de entorno se inyectan en el contenedor al momento del arranque. Si cambias el Secret, el contenedor no se entera hasta que se reinicia y vuelve a leer la configuración." },
+                    { text: "Esperar a que Kubernetes sincronice el cambio.", correct: false, rationale: "K8s no actualiza variables de entorno en procesos en ejecución dinámicamente." },
+                    { text: "Ejecutar `kubectl refresh`.", correct: false, rationale: "Comando inexistente." },
+                    { text: "El Secret está corrupto.", correct: false, rationale: "Lo más probable es simplemente que el proceso tiene la versión vieja en memoria." }
+                ]
+            },
+            {
+                q: "Creaste una VM con los 'Access Scopes' por defecto. Ahora tu aplicación en esa VM necesita escribir en Cloud Storage, pero recibe errores de 'Access Denied'. No quieres borrar la VM. ¿Cómo lo solucionas?",
+                options: [
+                    { text: "Detener la VM, editar los Access Scopes para añadir 'Storage Full Control' y volver a iniciarla.", correct: true, rationale: "Los Access Scopes son una propiedad de la instancia que solo se puede modificar cuando la máquina está detenida." },
+                    { text: "Editar los scopes en caliente mientras la VM corre.", correct: false, rationale: "No permitido por la plataforma." },
+                    { text: "Usar `gcloud auth login` dentro de la VM.", correct: false, rationale: "No es la forma recomendada para aplicaciones (antipatrón). Se debe usar la identidad de servicio de la máquina." },
+                    { text: "No se puede, debes recrear la VM.", correct: false, rationale: "Incorrecto. Se pueden cambiar deteniendo la instancia." }
+                ]
+            },
+            {
+                q: "Estás desarrollando una aplicación que usa Datastore (Firestore en modo Datastore). Cuando intentas ejecutar una consulta que filtra por 'Categoría' y ordena por 'Fecha' al mismo tiempo, recibes un error. ¿Qué falta?",
+                options: [
+                    { text: "Un índice compuesto (composite index) en `index.yaml`.", correct: true, rationale: "Datastore requiere índices predefinidos para cualquier consulta que involucre más de una propiedad diferente en filtros o combinaciones de filtro/orden." },
+                    { text: "Datastore no soporta consultas complejas.", correct: false, rationale: "Sí las soporta, pero requiere índices." },
+                    { text: "Error de sintaxis GQL.", correct: false, rationale: "El error específico de 'necesita índice' es distinto a un error de sintaxis." },
+                    { text: "La base de datos está llena.", correct: false, rationale: "Incorrecto." }
+                ]
+            },
+            {
+                q: "Tu empresa tiene una política estricta de soberanía de datos: todos los recursos físicos deben estar ubicados dentro de la Unión Europea. Quieres evitar técnicamente que cualquier empleado cree recursos en regiones de EE.UU. o Asia. ¿Qué implementas?",
+                options: [
+                    { text: "Organization Policy: Resource Location Restriction.", correct: true, rationale: "Esta política permite definir una lista blanca de regiones permitidas (ej. europe-west1, europe-west3). Cualquier intento de crear recursos fuera de estas regiones será bloqueado automáticamente." },
+                    { text: "IAM Conditions.", correct: false, rationale: "Podrías intentar restringir por condición, pero es complejo de mantener y aplicar a todos los tipos de recursos." },
+                    { text: "Reglas de Firewall.", correct: false, rationale: "El firewall no controla dónde se crea el recurso, solo el tráfico." },
+                    { text: "Alertas de Facturación.", correct: false, rationale: "Solo avisan cuando ya se ha gastado dinero, no previenen la creación." }
+                ]
+            },
+            {
+                q: "Un Grupo de Instancias Gestionado (MIG) ejecuta una aplicación que necesita subir reportes a un bucket de Cloud Storage. ¿Cuál es la forma correcta de autorizar este acceso?",
+                options: [
+                    { text: "Crear una Service Account con el rol 'Storage Object Creator' y asignarla a la Plantilla de Instancias (Instance Template).", correct: true, rationale: "Esto asegura que cada VM creada por el grupo tenga automáticamente la identidad correcta con los permisos mínimos necesarios, sin gestionar claves manuales." },
+                    { text: "Poner una clave de Service Account (JSON) en el código de la imagen.", correct: false, rationale: "Inseguro (hardcoded credentials). Si la clave se filtra, compromete el bucket." },
+                    { text: "Hacer el bucket público.", correct: false, rationale: "Inseguro." },
+                    { text: "Dar permiso al usuario que creó el grupo.", correct: false, rationale: "La aplicación corre como la identidad de la VM, no como el usuario humano que la configuró." }
+                ]
+            }
+        ];
+
+        // --- ENGINE ---
+        let idx = 0, score = 0, answered = false, shuffled = [];
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function load() {
+            const q = questions[idx];
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-cat').innerText = q.cat || 'ESCENARIO';
+            document.getElementById('options').innerHTML = '';
+            document.getElementById('feedback').classList.add('hidden');
+            answered = false;
+
+            document.getElementById('progress').innerText = (idx + 1) + ' / ' + questions.length;
+            document.getElementById('progress-fill').style.width = ((idx + 1) / questions.length * 100) + '%';
+
+            shuffled = shuffle([...q.options]);
+            shuffled.forEach(function(opt, i) {
+                var div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = '<div class="opt-letter">' + String.fromCharCode(65 + i) + '</div><div class="opt-text">' + opt.text + '</div>';
+                div.onclick = function() { pick(i); };
+                document.getElementById('options').appendChild(div);
+            });
+        }
+
+        function pick(si) {
+            if (answered) return;
+            answered = true;
+            var correct = shuffled[si].correct;
+            if (correct) score++;
+
+            var opts = document.getElementById('options').children;
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                opts[i].onclick = null;
+                if (shuffled[i].correct) {
+                    opts[i].classList.add(i === si ? 'correct-selected' : 'correct-unselected');
+                } else if (i === si) {
+                    opts[i].classList.add('wrong-selected');
+                } else {
+                    opts[i].classList.add('dim');
+                }
+            }
+
+            var fb = document.getElementById('feedback');
+            var html = '<div class="feedback">';
+            html += '<div class="feedback-status ' + (correct ? 'correct' : 'wrong') + '">' + (correct ? '&#10004; Correcto' : '&#10008; Incorrecto') + '</div>';
+            shuffled.forEach(function(o, i) {
+                html += '<div class="rationale ' + (o.correct ? 'correct-r' : '') + '"><strong>' + String.fromCharCode(65 + i) + ':</strong> ' + o.rationale + '</div>';
+            });
+            html += '<button onclick="next()" class="btn">Siguiente</button></div>';
+            fb.innerHTML = html;
+            fb.classList.remove('hidden');
+            fb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function next() {
+            idx++;
+            if (idx < questions.length) {
+                load();
+                window.scrollTo(0, 0);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            var r = document.getElementById('results');
+            r.classList.remove('hidden');
+
+            var pct = Math.round((score / questions.length) * 100);
+            document.getElementById('r-percent').innerText = pct + '%';
+            document.getElementById('r-score').innerText = score + '/' + questions.length;
+
+            var status = document.getElementById('r-status');
+            var level = document.getElementById('r-level');
+            var fb = document.getElementById('r-feedback');
+
+            if (pct >= 90) {
+                status.innerText = 'APROBADO CON EXCELENCIA';
+                status.className = 'results-label pass';
+                level.innerText = 'Professional Ready';
+                fb.innerText = 'Dominio casi total. Estas mas que listo para el examen real.';
+            } else if (pct >= 80) {
+                status.innerText = 'APROBADO';
+                status.className = 'results-label pass';
+                level.innerText = 'ACE Ready';
+                fb.innerText = 'Buen trabajo. Base solida, repasa los pocos errores y estaras perfecto.';
+            } else if (pct >= 70) {
+                status.innerText = 'CERCA DEL OBJETIVO';
+                status.className = 'results-label fail';
+                level.innerText = 'Casi listo';
+                fb.innerText = 'Vas por buen camino pero hay margen de riesgo. Repasa IAM, Networking y los conceptos que fallaste.';
+            } else {
+                status.innerText = 'NECESITA REFUERZO';
+                status.className = 'results-label fail';
+                level.innerText = 'En formacion';
+                fb.innerText = 'Hay conceptos que necesitas consolidar. Enfocate en entender el por que de las arquitecturas.';
+            }
+
+            document.getElementById('progress').innerText = 'FIN';
+        }
+
+        function restart() {
+            idx = 0; score = 0;
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            load();
+            window.scrollTo(0, 0);
+        }
+
+        load();
+    </script>
+
+    <footer style="text-align: center; padding: 30px 20px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); color: #666; font-size: 0.85rem;">
+        <a href="https://www.linkedin.com/in/brunoghernandez/" target="_blank" style="color: #4fc3f7; text-decoration: none;">for Bruno Hernandez</a>
+    </footer>
+</body>
+</html>
